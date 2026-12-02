@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四级作文无痛背诵助手 · 5天拿下14句万能模板</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部温柔减压栏 -->
+  <header class="top-banner">
+    <div class="container top-banner-inner">
+      <div class="brand-area">
+        <div class="brand-badge">CET-4 · 无痛背诵</div>
+        <h1 class="brand-title">四级作文无痛背诵助手</h1>
+        <p class="encouragement-text" id="encouragementText">
+          背不下来真的不是你的错，把大块文字拆成小积木，每次只拿稳 1 句就好。
+        </p>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-soft" id="nextEncourageBtn" title="换一句鼓励">
+          ✨ 换一句打气
+        </button>
+        <button type="button" class="btn btn-calm" id="openBreathBtn">
+          🌿 深呼吸 10 秒
+        </button>
+      </div>
+    </div>
+
+    <!-- 全局进度与语音控制条 -->
+    <div class="container control-bar">
+      <div class="progress-summary">
+        <span class="progress-label">总进度：<strong id="masteredCount">0</strong> / 14 句已稳稳拿下</span>
+        <div class="progress-track" aria-label="总体背诵进度">
+          <div class="progress-fill" id="overallProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="speech-controls" id="speechControls">
+        <span class="speech-label">🔊 朗读设置：</span>
+        <button type="button" class="chip-btn active" data-accent="en-US" id="accentUsBtn">美音</button>
+        <button type="button" class="chip-btn" data-accent="en-GB" id="accentGbBtn">英音</button>
+        <button type="button" class="chip-btn active" data-rate="0.78" id="rateSlowBtn">0.75x 慢速</button>
+        <button type="button" class="chip-btn" data-rate="1.0" id="rateNormalBtn">1.0x 常速</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 导航标签 -->
+  <nav class="day-nav" aria-label="学习阶段切换">
+    <div class="container day-nav-inner" id="dayNav">
+      <button type="button" class="nav-tab active" data-view="day1">
+        <span class="nav-tab-title">Day 1</span>
+        <span class="nav-tab-sub">开头+亮态度 (4句)</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="day2">
+        <span class="nav-tab-title">Day 2</span>
+        <span class="nav-tab-sub">好处+坏处 (5句)</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="day3">
+        <span class="nav-tab-title">Day 3</span>
+        <span class="nav-tab-sub">提措施建议 (3句)</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="day4">
+        <span class="nav-tab-title">Day 4</span>
+        <span class="nav-tab-sub">万能结尾 (2句)</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="day5">
+        <span class="nav-tab-title">Day 5</span>
+        <span class="nav-tab-sub">总验收 & 套题工坊</span>
+      </button>
+      <button type="button" class="nav-tab nav-tab-rescue" data-view="rescue">
+        <span class="nav-tab-title">🚑 错词急救</span>
+        <span class="nav-tab-sub" id="rescueBadge">考前3分钟</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="container main-content" id="mainContent"></main>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>进度自动保存在本地浏览器中，刷新不会丢失。每次只需要搞定眼前这一小步 💚</p>
+      <button type="button" class="btn-link" id="resetProgressBtn">重置全部学习进度</button>
+    </div>
+  </footer>
+
+  <!-- 深呼吸 10 秒减压弹窗 -->
+  <div class="modal-backdrop hidden" id="breathModal" role="dialog" aria-modal="true" aria-labelledby="breathTitle">
+    <div class="modal-card">
+      <h2 id="breathTitle" class="modal-title">先停下来，深呼吸 10 秒</h2>
+      <p class="modal-desc">考前焦虑只会占用大脑内存。跟着圆环吸气、屏息、呼气，让紧绷感慢慢散掉。</p>
+
+      <div class="breath-stage">
+        <div class="breath-circle" id="breathCircle">
+          <span class="breath-phase" id="breathPhase">准备开始</span>
+          <span class="breath-timer" id="breathTimer">10s</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="startBreathBtn">开始 10 秒呼吸</button>
+        <button type="button" class="btn btn-soft" id="closeBreathBtn">我好多了，回去继续</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
