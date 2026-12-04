@@ -45,6 +45,17 @@
         <button type="button" class="chip-btn" data-rate="1.0" id="rateNormalBtn">1.0x 常速</button>
       </div>
     </div>
+
+    <!-- 全局点词提示 + 快捷查词秒记栏 -->
+    <div class="container quick-lookup-bar">
+      <div class="quick-lookup-tip">
+        👆 <strong>急救技巧：</strong>直接点击页面上的<span class="tip-badge">任意英文单词</span>，秒出谐音梗 &amp; 拆解速记口诀！
+      </div>
+      <div class="quick-lookup-form">
+        <input type="text" class="text-input quick-lookup-input" id="quickWordInput" placeholder="输入背不住的单词，回车秒记..." autocomplete="off" />
+        <button type="button" class="btn btn-indigo btn-sm" id="quickWordBtn">🔍 查词秒记</button>
+      </div>
+    </div>
   </header>
 
   <!-- 导航标签 -->
@@ -108,7 +119,61 @@
     </div>
   </div>
 
+  <!-- ⚡ 单词秒记急救卡弹窗 -->
+  <div class="modal-backdrop hidden" id="wordMemoryModal" role="dialog" aria-modal="true" aria-labelledby="wmWordTitle">
+    <div class="modal-card word-modal-card">
+      <div class="wm-header">
+        <div class="wm-title-group">
+          <div class="wm-word-row">
+            <h2 id="wmWordTitle" class="wm-word-title">word</h2>
+            <span class="wm-phonetic" id="wmPhonetic"></span>
+          </div>
+          <div class="wm-syllables" id="wmSyllables"></div>
+          <div class="wm-zh" id="wmZh"></div>
+        </div>
+        <button type="button" class="wm-close-btn" id="closeWordModalBtn" aria-label="关闭秒记弹窗">✕</button>
+      </div>
+
+      <div class="wm-actions">
+        <button type="button" class="btn btn-soft btn-sm" id="wmSpeakSlowBtn">🐢 慢读</button>
+        <button type="button" class="btn btn-soft btn-sm" id="wmSpeakNormalBtn">🔊 常速读</button>
+        <button type="button" class="btn btn-amber btn-sm" id="wmToggleWeakBtn">⭐ 加入错词急救本</button>
+        <button type="button" class="btn btn-calm btn-sm" id="wmToggleMaskBtn">🙈 遮住原词盲拼</button>
+      </div>
+
+      <div class="wm-sections">
+        <div class="memo-box memo-box-homophone">
+          <div class="memo-box-title">🔥 谐音 / 画面秒记口诀</div>
+          <p class="memo-box-text" id="wmHomophone"></p>
+        </div>
+
+        <div class="memo-box memo-box-breakdown">
+          <div class="memo-box-title">🧩 积木拆解怎么拼</div>
+          <p class="memo-box-text" id="wmBreakdown"></p>
+        </div>
+
+        <div class="memo-box memo-box-trap">
+          <div class="memo-box-title">⚠️ 防错雷区 &amp; 🆘 考场保命平替</div>
+          <p class="memo-box-text" id="wmTrap"></p>
+          <p class="memo-backup-line" id="wmBackupWrap">
+            <strong>🆘 考场真忘了可直接替换写：</strong><span class="wm-backup-chip" id="wmBackup"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="wm-drill">
+        <div class="wm-drill-title">✍️ 3 秒盲拼刻进 DNA（可点上方「🙈 遮住原词盲拼」自测）：</div>
+        <div class="spelling-input-row" style="margin-top:8px;">
+          <input type="text" class="text-input" id="wmSpellInput" placeholder="看着谐音口诀拼出这个单词，回车核对..." autocomplete="off" />
+          <button type="button" class="btn btn-primary btn-sm" id="wmCheckSpellBtn">核对</button>
+        </div>
+        <div id="wmSpellFeedback"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="./data.js"></script>
+  <script src="./vocab.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

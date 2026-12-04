@@ -39,6 +39,48 @@
   let day5FullResult = null;
   let rescueWordInput = {};
   let rescueWordFeedback = {};
+  let wordModalState = { open: false, data: null, masked: false, spellInput: "", feedback: null };
+
+  function lookupWord(rawWord) {
+    if (typeof window.lookupWordMemory === "function") {
+      return window.lookupWordMemory(rawWord);
+    }
+    return null;
+  }
+
+  function renderClickableWords(text) {
+    const str = String(text || "");
+    const re = /[A-Za-z]+(?:'[A-Za-z]+)*(?:-[A-Za-z]+)*/g;
+    let lastIdx = 0;
+    let out = "";
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > lastIdx) {
+        out += escapeHtml(str.slice(lastIdx, m.index));
+      }
+      const w = m[0];
+      out += `<span class="clickable-word" data-word="${escapeHtml(w)}" title="点击查看「${escapeHtml(w)}」谐音/拆解秒记">${escapeHtml(w)}</span>`;
+      lastIdx = re.lastIndex;
+    }
+    if (lastIdx < str.length) {
+      out += escapeHtml(str.slice(lastIdx));
+    }
+    return out;
+  }
+
+  function extractUniqueSentenceWords(text) {
+    const matches = String(text || "").match(/[A-Za-z]+(?:'[A-Za-z]+)*(?:-[A-Za-z]+)*/g) || [];
+    const seen = new Set();
+    const list = [];
+    for (const w of matches) {
+      const lower = w.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        list.push(w);
+      }
+    }
+    return list;
+  }
 
   function loadState() {
     try {
@@ -326,7 +368,22 @@
 
   // ================= Day 1-4 视图 =================
   function formatEnglishWithSlots(text) {
-    return escapeHtml(text).replace(/\[([^\]]+)\]/g, '<span class="slot-highlight">[$1]</span>');
+    const str = String(text || "");
+    const re = /\[([^\]]+)\]/g;
+    let lastIdx = 0;
+    let out = "";
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > lastIdx) {
+        out += renderClickableWords(str.slice(lastIdx, m.index));
+      }
+      out += `<span class="slot-highlight">[${renderClickableWords(m[1])}]</span>`;
+      lastIdx = re.lastIndex;
+    }
+    if (lastIdx < str.length) {
+      out += renderClickableWords(str.slice(lastIdx));
+    }
+    return out;
   }
 
   function renderDayView(dayObj) {
@@ -389,6 +446,7 @@
           <div>
             <span class="sentence-tag">第 ${sentence.id} 句 · ${escapeHtml(sentence.tag)}</span>
             ${sentence.note ? `<span class="sentence-note">${escapeHtml(sentence.note)}</span>` : ""}
+            <span class="sentence-note" style="background:var(--indigo-soft);color:var(--indigo);">💡 点句中任意单词秒看谐音记忆法</span>
             <p class="sentence-en">${formatEnglishWithSlots(sentence.english)}</p>
             <p class="sentence-zh">${escapeHtml(sentence.chinese)}</p>
           </div>
@@ -426,14 +484,15 @@
       const count = state.readCounts[sentence.id] || 0;
       return `
         <p style="margin:0;font-size:14px;color:var(--text-muted);">
-          别一口气背整句！像唱歌一样按蓝框意群一拍一拍念熟（点击任意色块可单独听发音）：
+          别一口气背整句！按蓝框意群一拍一拍念熟（点卡片空白处或「🔊 读整拍」听整拍；<strong>点具体单词直接弹谐音秒记卡</strong>）：
         </p>
         <div class="chunks-grid">
           ${sentence.chunks.map((c, idx) => `
-            <button type="button" class="chunk-card ${idx === speakingChunkIdx ? "speaking" : ""}" data-chunk-idx="${idx}">
-              <span class="chunk-en">${escapeHtml(c.en)}</span>
+            <div class="chunk-card ${idx === speakingChunkIdx ? "speaking" : ""}" role="button" tabindex="0" data-chunk-idx="${idx}">
+              <span class="chunk-en">${renderClickableWords(c.en)}</span>
               <span class="chunk-zh">${escapeHtml(c.zh)}</span>
-            </button>
+              <span class="chunk-play-badge">🔊 读整拍</span>
+            </div>
           `).join("")}
         </div>
         <div class="step-action-row">
@@ -465,20 +524,31 @@
         </div>
       ` : "";
 
+      const allSentenceWords = extractUniqueSentenceWords(sentence.practiceSentence);
       return `
         <p style="margin:0;font-size:14px;color:var(--text-muted);">
-          先用音节和口诀记住拼写，点「拼写小练」测试一下，拼错的词会自动收进「错词急救本」：
+          先看<strong>谐音梗</strong>和<strong>积木拆解</strong>记住拼写，点「💡 秒记卡片」可盲拼自测；拼错的词会自动收进「错词急救本」：
         </p>
         <div class="words-list">
           ${sentence.words.map((w) => {
             const done = state.masteredWords.includes(w.word);
+            const meta = lookupWord(w.word);
+            const isBeingPracticed = activePracticeWord && activePracticeWord.word === w.word;
             return `
               <div class="word-card ${done ? "word-mastered" : ""}">
                 <div>
-                  <span class="word-syllable">${escapeHtml(w.syllables)}</span>
-                  <p class="word-tip">${escapeHtml(w.tip)}</p>
+                  <div class="word-card-head">
+                    <span class="word-card-title" data-open-word="${escapeHtml(w.word)}" title="点击打开秒记卡片">${isBeingPracticed ? "🙈 盲拼练习中…" : escapeHtml(w.word)}</span>
+                    ${meta && meta.zh ? `<span class="word-card-zh">${escapeHtml(meta.zh)}</span>` : ""}
+                  </div>
+                  <div style="margin-top:4px;">
+                    <span class="word-syllable">${isBeingPracticed ? "音节已隐藏" : escapeHtml(w.syllables)}</span>
+                  </div>
+                  ${meta && meta.homophone ? `<div class="word-card-homo">🔥 ${escapeHtml(isBeingPracticed ? meta.homophone.replace(new RegExp(w.word, "gi"), "***") : meta.homophone)}</div>` : ""}
+                  <p class="word-tip">🧩 ${escapeHtml(w.tip)}${meta && meta.backup ? ` · 🆘 保命平替：${escapeHtml(meta.backup)}` : ""}</p>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-indigo btn-sm" data-open-word="${escapeHtml(w.word)}">💡 秒记卡片</button>
                   ${hasSpeech ? `<button type="button" class="btn btn-soft btn-sm" data-speak-word="${escapeHtml(w.word)}">🔊 读词</button>` : ""}
                   <button type="button" class="btn btn-amber btn-sm" data-practice-word="${escapeHtml(w.word)}">
                     ${done ? "✅ 再练一次" : "✏️ 拼写小练"}
@@ -489,6 +559,17 @@
           }).join("")}
         </div>
         ${practiceHtml}
+        <div class="sentence-words-drawer">
+          <div style="font-size:13px;font-weight:600;color:var(--text-muted);">
+            📌 本句全部单词速查（点任意词直接弹谐音/拆解秒记）：
+          </div>
+          <div class="sentence-words-pills">
+            ${allSentenceWords.map((w) => {
+              const isWeak = state.weakWords.some((x) => x.toLowerCase() === w.toLowerCase());
+              return `<button type="button" class="mini-word-pill ${isWeak ? "is-weak" : ""}" data-open-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`;
+            }).join("")}
+          </div>
+        </div>
         <div class="step-action-row" style="margin-top:16px;">
           <button type="button" class="btn btn-soft btn-sm" data-goto-step="3">下一步：意群拼图与挖空 →</button>
         </div>
@@ -511,7 +592,7 @@
           <div class="puzzle-answer-zone">
             ${puzzleState.chosen.length === 0
               ? `<span style="color:var(--text-muted);font-size:14px;">点击下面的意群积木，依次拼到这里…</span>`
-              : puzzleState.chosen.map((c) => `<span class="puzzle-piece placed">${escapeHtml(c.en)}</span>`).join("")}
+              : puzzleState.chosen.map((c) => `<span class="puzzle-piece placed">${renderClickableWords(c.en)}</span>`).join("")}
           </div>
           <div class="puzzle-pool">
             ${puzzleState.shuffled.map((c) => `
@@ -543,13 +624,13 @@
           </div>
           <div class="cloze-sentence">
             ${tokens.map((t) => {
-              if (!t.blank) return `<span>${escapeHtml(t.word)}</span>`;
+              if (!t.blank) return `<span>${renderClickableWords(t.word)}</span>`;
               const rev = !!clozeState.revealed[t.idx];
-              return `<span class="cloze-blank ${rev ? "revealed" : ""}" data-cloze-idx="${t.idx}">${rev ? escapeHtml(t.word) : "____"}</span>`;
+              return `<span class="cloze-blank ${rev ? "revealed" : ""}" data-cloze-idx="${t.idx}" data-cloze-word="${escapeHtml(t.word)}" title="${rev ? "再点一次查看谐音秒记" : "点击揭晓答案"}">${rev ? escapeHtml(t.word) : "____"}</span>`;
             }).join(" ")}
           </div>
           <p style="margin:10px 0 0;font-size:13px;color:var(--text-muted);">
-            先自己念一遍空格里的词，再点击蓝色胶囊核对答案。
+            先自己念一遍空格里的词，再点击蓝色胶囊核对答案；<strong>揭晓后再点一次单词可看谐音秒记法</strong>。
           </p>
           <div class="step-action-row">
             <button type="button" class="btn btn-soft btn-sm" data-goto-step="4">下一步：看中默写 →</button>
@@ -584,14 +665,14 @@
   function renderDiffResult(res) {
     const okMsg = res.accuracy >= 90
       ? `🎉 太棒了！准确率 ${res.accuracy}%（${res.matched}/${res.total} 词），这句已经为你标为「已拿下」！`
-      : `温柔提示：本次匹配 ${res.accuracy}%（${res.matched}/${res.total} 词）。橙色框是漏掉或拼错的词，多看一眼再试一次就好～`;
+      : `温柔提示：本次匹配 ${res.accuracy}%（${res.matched}/${res.total} 词）。💡 直接点击下方任意词（尤其是橙色错词），立刻查看谐音/拆解秒记法！`;
     return `
       <div class="diff-result">
         <div class="feedback-banner ${res.accuracy >= 90 ? "feedback-ok" : "feedback-gentle"}" style="margin-top:0;">
           ${okMsg}
         </div>
         <div class="diff-tokens">
-          ${res.tokenResults.map((t) => `<span class="${t.ok ? "token-ok" : "token-miss"}">${escapeHtml(t.word)}</span>`).join("")}
+          ${res.tokenResults.map((t) => `<span class="${t.ok ? "token-ok" : "token-miss"} clickable-word" data-word="${escapeHtml(t.word)}" title="点击查看「${escapeHtml(t.word)}」谐音秒记">${escapeHtml(t.word)}</span>`).join("")}
         </div>
       </div>
     `;
@@ -665,7 +746,8 @@
 
     // Step 1
     document.querySelectorAll(".chunk-card").forEach((el) => {
-      el.addEventListener("click", () => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest(".clickable-word")) return;
         const idx = Number(el.dataset.chunkIdx);
         speakingChunkIdx = idx;
         updateChunkHighlight();
@@ -771,6 +853,10 @@
     });
     document.querySelectorAll("[data-cloze-idx]").forEach((el) => {
       el.addEventListener("click", () => {
+        if (clozeState.revealed[el.dataset.clozeIdx]) {
+          openWordModal(el.dataset.clozeWord || el.textContent);
+          return;
+        }
         clozeState.revealed[el.dataset.clozeIdx] = true;
         render();
       });
@@ -862,7 +948,7 @@
                   <div style="flex:1;min-width:220px;">
                     <span>(${item.id}) ${escapeHtml(item.zh)}</span>
                     ${rev === "hint" ? `<div class="hint-box" style="margin:6px 0 0;">${escapeHtml(buildFirstLetterHint(s.practiceSentence))}</div>` : ""}
-                    ${rev === "full" ? `<div style="margin-top:4px;font-weight:600;color:var(--indigo);">${escapeHtml(s.practiceSentence)}</div>` : ""}
+                    ${rev === "full" ? `<div style="margin-top:4px;font-weight:600;color:var(--indigo);">${renderClickableWords(s.practiceSentence)}</div>` : ""}
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button type="button" class="chip-btn" data-chain-reveal="${item.id}" data-mode="hint">首字母</button>
@@ -903,10 +989,13 @@
         </div>
         <div class="essay-body">
           ${sample.paragraphs.map((para) => `
-            <p>${para.map((seg) => seg.blank
-              ? `<span class="essay-blank ${state.hideBlanks ? "hidden-blank" : ""}" title="点击揭晓">${escapeHtml(seg.t)}</span>`
-              : escapeHtml(seg.t)
-            ).join("")}</p>
+            <p>${para.map((seg) => {
+              if (!seg.blank) return renderClickableWords(seg.t);
+              if (state.hideBlanks) {
+                return `<span class="essay-blank hidden-blank" data-raw-blank="${escapeHtml(seg.t)}" title="点击揭晓">${escapeHtml(seg.t)}</span>`;
+              }
+              return `<span class="essay-blank">${renderClickableWords(seg.t)}</span>`;
+            }).join("")}</p>
           `).join("")}
         </div>
       `;
@@ -1053,7 +1142,11 @@
       render();
     });
     document.querySelectorAll(".essay-blank.hidden-blank").forEach((el) => {
-      el.addEventListener("click", () => el.classList.remove("hidden-blank"));
+      el.addEventListener("click", () => {
+        el.classList.remove("hidden-blank");
+        const raw = el.dataset.rawBlank || el.textContent;
+        el.innerHTML = renderClickableWords(raw);
+      });
     });
 
     // 套题器
@@ -1069,10 +1162,10 @@
       const [pA, pB] = state.selectedPhrases;
 
       out.innerHTML = `
-        <p>With the rapid development of society, <span class="essay-blank">${escapeHtml(topic)}</span> has become increasingly important for people. It's quite natural for us to ponder the pros and cons of this practice. The following reasons can account for my perspective on this matter.</p>
-        <p>First of all, there is no doubt that this practice is beneficial. Based on big data, most people think it has many advantages. For example, it will <span class="essay-blank">${escapeHtml(benefit)}</span>, making our life better and more meaningful. On the other hand, some people hold the opposite view. They insist that this practice will have negative impacts in the long run. For example, it may <span class="essay-blank">${escapeHtml(problem)}</span>.</p>
-        <p>In addition, we should take proactive and effective measures in response to this issue. On one hand, <span class="essay-blank">${escapeHtml(authority)}</span> should enhance their management practices and provide better support—for example, by establishing clear rules and offering necessary guidance. On the other hand, we can also encourage more people to <span class="essay-blank">${escapeHtml(action)}</span>, thereby fully leveraging the positive role of <span class="essay-blank">${escapeHtml(obj)}</span>.</p>
-        <p>Last but not least, <span class="essay-blank">${escapeHtml(obj)}</span> is just like a window opening a new world for us, through which we can better <span class="essay-blank">${escapeHtml(pA)} and ${escapeHtml(pB)}</span>. Of course, everything has two sides, so we should treat this issue in a rational and dialectical way.</p>
+        <p>${renderClickableWords("With the rapid development of society,")} <span class="essay-blank">${renderClickableWords(topic)}</span> ${renderClickableWords("has become increasingly important for people. It's quite natural for us to ponder the pros and cons of this practice. The following reasons can account for my perspective on this matter.")}</p>
+        <p>${renderClickableWords("First of all, there is no doubt that this practice is beneficial. Based on big data, most people think it has many advantages. For example, it will")} <span class="essay-blank">${renderClickableWords(benefit)}</span>${renderClickableWords(", making our life better and more meaningful. On the other hand, some people hold the opposite view. They insist that this practice will have negative impacts in the long run. For example, it may")} <span class="essay-blank">${renderClickableWords(problem)}</span>.</p>
+        <p>${renderClickableWords("In addition, we should take proactive and effective measures in response to this issue. On one hand,")} <span class="essay-blank">${renderClickableWords(authority)}</span> ${renderClickableWords("should enhance their management practices and provide better support—for example, by establishing clear rules and offering necessary guidance. On the other hand, we can also encourage more people to")} <span class="essay-blank">${renderClickableWords(action)}</span>${renderClickableWords(", thereby fully leveraging the positive role of")} <span class="essay-blank">${renderClickableWords(obj)}</span>.</p>
+        <p>${renderClickableWords("Last but not least,")} <span class="essay-blank">${renderClickableWords(obj)}</span> ${renderClickableWords("is just like a window opening a new world for us, through which we can better")} <span class="essay-blank">${renderClickableWords(pA + " and " + pB)}</span>${renderClickableWords(". Of course, everything has two sides, so we should treat this issue in a rational and dialectical way.")}</p>
       `;
     };
     if (state.day5Tab === "workshop") {
@@ -1122,19 +1215,32 @@
         ${weakList.length === 0
           ? `<p class="feedback-banner feedback-ok">🎉 目前没有遗留错词！去 Day 1–4 的「易错词扫雷」或「看中默写」测试一下，有错会自动收集到这里。</p>`
           : `<div class="words-list">
-              ${weakList.map((w) => `
+              ${weakList.map((w) => {
+                const meta = lookupWord(w.word);
+                const firstChar = w.word[0] || "";
+                const maskHint = `${firstChar}${"_".repeat(Math.max(1, w.word.length - 1))}（共 ${w.word.length} 字母）`;
+                const safeHomo = meta && meta.homophone
+                  ? meta.homophone.replace(new RegExp(w.word, "gi"), "***")
+                  : "";
+                return `
                 <div class="word-card">
                   <div>
-                    <span class="word-syllable">${escapeHtml(w.syllables)}</span>
-                    <p class="word-tip">${escapeHtml(w.tip)}</p>
+                    <div class="word-card-head">
+                      <span class="word-syllable">${escapeHtml(maskHint)}</span>
+                      ${meta && meta.zh ? `<span class="word-card-zh">${escapeHtml(meta.zh)}</span>` : ""}
+                    </div>
+                    ${safeHomo ? `<div class="word-card-homo">🔥 ${escapeHtml(safeHomo)}</div>` : ""}
+                    <p class="word-tip">🧩 ${escapeHtml(w.tip)}</p>
                   </div>
                   <div class="spelling-input-row" style="margin-top:4px;">
                     <input type="text" class="text-input" style="min-width:120px;padding:6px 10px;" data-rescue-input="${escapeHtml(w.word)}" value="${escapeHtml(rescueWordInput[w.word] || "")}" placeholder="拼写并回车" />
                     <button type="button" class="btn btn-primary btn-sm" data-rescue-check="${escapeHtml(w.word)}">过关</button>
+                    <button type="button" class="btn btn-indigo btn-sm" data-open-word="${escapeHtml(w.word)}">💡 偷看秒记</button>
                   </div>
                   ${rescueWordFeedback[w.word] ? `<div style="font-size:13px;color:var(--warn-text);">${rescueWordFeedback[w.word]}</div>` : ""}
                 </div>
-              `).join("")}
+              `;
+              }).join("")}
             </div>`}
       </section>
 
@@ -1167,6 +1273,15 @@
       });
     });
 
+    document.querySelectorAll("[data-rescue-input]").forEach((inp) => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const target = inp.dataset.rescueInput;
+          document.querySelector(`[data-rescue-check="${CSS.escape(target)}"]`)?.click();
+        }
+      });
+    });
+
     document.querySelectorAll("[data-rescue-check]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.rescueCheck;
@@ -1184,6 +1299,204 @@
           render();
         }
       });
+    });
+  }
+
+  // ================= 单词秒记急救卡弹窗 =================
+  function renderWordModal() {
+    const modal = document.getElementById("wordMemoryModal");
+    if (!modal) return;
+    if (!wordModalState.open || !wordModalState.data) {
+      modal.classList.add("hidden");
+      return;
+    }
+
+    const d = wordModalState.data;
+    modal.classList.remove("hidden");
+
+    const titleEl = document.getElementById("wmWordTitle");
+    const sylEl = document.getElementById("wmSyllables");
+    if (titleEl) {
+      titleEl.textContent = d.word;
+      titleEl.classList.toggle("word-masked", wordModalState.masked);
+    }
+    if (sylEl) {
+      const parts = String(d.syllables || d.word).split(/\s*·\s*/).filter(Boolean);
+      sylEl.innerHTML = parts.map((p) => `<span class="syllable-chip">${escapeHtml(p)}</span>`).join("");
+      sylEl.classList.toggle("word-masked", wordModalState.masked);
+    }
+
+    const phoneticEl = document.getElementById("wmPhonetic");
+    if (phoneticEl) phoneticEl.textContent = d.phonetic || "";
+    const zhEl = document.getElementById("wmZh");
+    if (zhEl) zhEl.textContent = d.zh || "";
+    const homoEl = document.getElementById("wmHomophone");
+    if (homoEl) homoEl.textContent = d.homophone || "";
+    const breakEl = document.getElementById("wmBreakdown");
+    if (breakEl) breakEl.textContent = d.breakdown || "";
+    const trapEl = document.getElementById("wmTrap");
+    if (trapEl) trapEl.textContent = d.trap || "";
+
+    const backupWrap = document.getElementById("wmBackupWrap");
+    const backupEl = document.getElementById("wmBackup");
+    if (backupWrap && backupEl) {
+      if (d.backup) {
+        backupWrap.style.display = "block";
+        backupEl.textContent = d.backup;
+      } else {
+        backupWrap.style.display = "none";
+      }
+    }
+
+    const weakBtn = document.getElementById("wmToggleWeakBtn");
+    if (weakBtn) {
+      const isWeak = state.weakWords.some((x) => x.toLowerCase() === d.word.toLowerCase());
+      weakBtn.textContent = isWeak ? "✅ 已在急救本（点击移出）" : "⭐ 加入错词急救本";
+    }
+
+    const maskBtn = document.getElementById("wmToggleMaskBtn");
+    if (maskBtn) {
+      maskBtn.textContent = wordModalState.masked ? "👀 取消遮挡看原词" : "🙈 遮住原词盲拼";
+    }
+
+    const spellInput = document.getElementById("wmSpellInput");
+    if (spellInput) {
+      spellInput.value = wordModalState.spellInput;
+    }
+
+    const fbEl = document.getElementById("wmSpellFeedback");
+    if (fbEl) {
+      fbEl.innerHTML = wordModalState.feedback
+        ? `<div class="feedback-banner ${wordModalState.feedback.ok ? "feedback-ok" : "feedback-gentle"}">${wordModalState.feedback.msg}</div>`
+        : "";
+    }
+  }
+
+  function openWordModal(rawWord) {
+    const info = lookupWord(rawWord);
+    if (!info) return;
+    wordModalState = {
+      open: true,
+      data: info,
+      masked: false,
+      spellInput: "",
+      feedback: null
+    };
+    renderWordModal();
+    if (hasSpeech) {
+      speakText(info.word);
+    }
+  }
+
+  function closeWordModal() {
+    wordModalState.open = false;
+    renderWordModal();
+  }
+
+  function initWordModalEvents() {
+    const modal = document.getElementById("wordMemoryModal");
+    if (!modal) return;
+
+    document.getElementById("closeWordModalBtn")?.addEventListener("click", closeWordModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeWordModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && wordModalState.open) closeWordModal();
+    });
+
+    const speakWithRate = (r) => {
+      if (!hasSpeech || !wordModalState.data) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(wordModalState.data.word);
+      utter.lang = state.accent;
+      utter.rate = r;
+      window.speechSynthesis.speak(utter);
+    };
+    document.getElementById("wmSpeakSlowBtn")?.addEventListener("click", () => speakWithRate(0.68));
+    document.getElementById("wmSpeakNormalBtn")?.addEventListener("click", () => speakWithRate(1.0));
+
+    document.getElementById("wmToggleWeakBtn")?.addEventListener("click", () => {
+      if (!wordModalState.data) return;
+      const target = wordModalState.data.word;
+      const idx = state.weakWords.findIndex((x) => x.toLowerCase() === target.toLowerCase());
+      if (idx === -1) state.weakWords.push(target);
+      else state.weakWords.splice(idx, 1);
+      saveState();
+      updateHeaderStats();
+      renderWordModal();
+      if (state.view === "rescue") render();
+    });
+
+    document.getElementById("wmToggleMaskBtn")?.addEventListener("click", () => {
+      wordModalState.masked = !wordModalState.masked;
+      wordModalState.spellInput = document.getElementById("wmSpellInput")?.value || "";
+      renderWordModal();
+      if (wordModalState.masked) {
+        document.getElementById("wmSpellInput")?.focus();
+      }
+    });
+
+    const checkWmSpell = () => {
+      if (!wordModalState.data) return;
+      const inputEl = document.getElementById("wmSpellInput");
+      const val = (inputEl?.value || "").trim().toLowerCase();
+      wordModalState.spellInput = inputEl?.value || "";
+      if (!val) return;
+      const target = wordModalState.data.word.toLowerCase();
+      if (val === target) {
+        if (!state.masteredWords.includes(wordModalState.data.word)) {
+          state.masteredWords.push(wordModalState.data.word);
+        }
+        state.weakWords = state.weakWords.filter((x) => x.toLowerCase() !== target);
+        wordModalState.masked = false;
+        wordModalState.feedback = {
+          ok: true,
+          msg: `🎉 一遍过！<b>${escapeHtml(wordModalState.data.word)}</b> 已经刻进肌肉记忆啦！`
+        };
+      } else {
+        if (!state.weakWords.some((x) => x.toLowerCase() === target)) {
+          state.weakWords.push(wordModalState.data.word);
+        }
+        wordModalState.feedback = {
+          ok: false,
+          msg: `差点就对了～ 正确拼写是 <b>${escapeHtml(wordModalState.data.word)}</b>（${escapeHtml(wordModalState.data.syllables)}），已帮你收进「🚑 错词急救本」。`
+        };
+      }
+      saveState();
+      updateHeaderStats();
+      renderWordModal();
+    };
+    document.getElementById("wmCheckSpellBtn")?.addEventListener("click", checkWmSpell);
+    document.getElementById("wmSpellInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkWmSpell();
+    });
+
+    // 全局点击任意可点单词或 [data-open-word] 打开秒记卡
+    document.addEventListener("click", (e) => {
+      const openBtn = e.target.closest("[data-open-word]");
+      if (openBtn) {
+        e.stopPropagation();
+        openWordModal(openBtn.dataset.openWord);
+        return;
+      }
+      const wordSpan = e.target.closest(".clickable-word");
+      if (wordSpan && wordSpan.dataset.word) {
+        e.stopPropagation();
+        openWordModal(wordSpan.dataset.word);
+      }
+    });
+
+    // 顶部快捷查词框
+    const doQuickLookup = () => {
+      const inp = document.getElementById("quickWordInput");
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      openWordModal(val);
+    };
+    document.getElementById("quickWordBtn")?.addEventListener("click", doQuickLookup);
+    document.getElementById("quickWordInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doQuickLookup();
     });
   }
 
@@ -1288,5 +1601,6 @@
   }
 
   initGlobalEvents();
+  initWordModalEvents();
   render();
 })();
