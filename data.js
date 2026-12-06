@@ -600,12 +600,12 @@ window.ESSAY_DATA = {
       paragraph: 1,
       tag: "开头第1句 · 引出主题",
       note: "句首 With 务必大写；increasingly = in + creas(e)去e + ing + ly",
-      english: "With the rapid development of society, [主题名词 / 动名词短语] has become increasingly important.",
-      practiceSentence: "With the rapid development of society, this issue has become increasingly important.",
-      chinese: "随着社会的快速发展，[主题] 变得越来越重要。",
+      english: "With the rapid development of society, the issue of [主题] has become increasingly important.",
+      practiceSentence: "With the rapid development of society, the issue of AI tools has become increasingly important.",
+      chinese: "随着社会的快速发展，关于 [主题] 的问题变得越来越重要。",
       chunks: [
         { en: "With the rapid development of society,", zh: "随着社会快速发展" },
-        { en: "this issue", zh: "[主题]" },
+        { en: "the issue of AI tools", zh: "关于[抄题目]的问题" },
         { en: "has become increasingly important.", zh: "变得越来越重要" }
       ],
       words: [
@@ -836,9 +836,9 @@ window.ESSAY_DATA = {
 
   window.APPLY_DATA = {
     stepsGuide: [
-      { step: "第 1 步（10秒）", title: "抄题目主题词", desc: "直接把题目里的动名词/名词词组抄进第 1 句（如 using AI tools）" },
-      { step: "第 2 步（30秒）", title: "填 1 个好处 + 1 个坏处", desc: "用最简单的动词短语：save time / learn efficiently / waste time / cause problems" },
-      { step: "第 3 步（套死）", title: "措施和结尾几乎不用改", desc: "管理主体填 Schools / The government，个人行动填 use it wisely 即可通杀" }
+      { step: "第 1 步（只抄 1 次）", title: "从 on / about 抄到句号 .", desc: "把题目里 on / about 后面的词原封不动塞进第 1 句 the issue of [这里]" },
+      { step: "第 2 步（保底背死）", title: "不会写就背死这 2 句", desc: "好处写 save time and make life easier，坏处写 cause some problems，零语法错误" },
+      { step: "第 3 步（全套死）", title: "措施和结尾一字不改", desc: "主体写 Schools and the government，个人写 use it wisely，直接写完交卷" }
     ],
     topics: [
       {

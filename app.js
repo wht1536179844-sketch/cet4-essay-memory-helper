@@ -1234,7 +1234,7 @@
     if (modeKey === "simple") {
       return [
         [
-          { t: "With the rapid development of society, " },
+          { t: "With the rapid development of society, the issue of " },
           { t: t, blank: true },
           { t: " has become increasingly important. It is natural for us to think about its advantages and disadvantages." }
         ],
