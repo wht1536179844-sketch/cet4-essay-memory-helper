@@ -1366,3 +1366,320 @@ html, body {
     flex: 1;
   }
 }
+
+
+/* ================= 考前冲刺双模式 & 全篇速背 & 套题实战 ================= */
+.brand-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #FDE68A;
+}
+
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mode-btn:hover {
+  border-color: #6366F1;
+  color: #4338CA;
+}
+
+.mode-btn.active {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+}
+
+.mode-hint {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* 全篇速背 */
+.speed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.speed-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  margin-bottom: 8px;
+}
+
+.speed-card.mastered {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+}
+
+.speed-card-main {
+  flex: 1;
+  min-width: 220px;
+}
+
+.speed-zh {
+  font-size: 14px;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.speed-en {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1E293B;
+  line-height: 1.55;
+}
+
+.speed-hint {
+  margin: 4px 0 0;
+  cursor: pointer;
+}
+
+.speed-mask-box {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px dashed #94A3B8;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.speed-mask-box:hover {
+  background: #E2E8F0;
+}
+
+.speed-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* 套题实战 */
+.apply-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.apply-step-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.apply-step-box strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 14px;
+  color: #0F172A;
+}
+
+.apply-step-box p {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.apply-step-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4338CA;
+  background: #E0E7FF;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.topic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.prompt-banner {
+  padding: 12px 14px;
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.prompt-en {
+  font-size: 15px;
+  color: #1E1B4B;
+  margin-bottom: 4px;
+}
+
+.prompt-tip {
+  font-size: 13px;
+  color: #4338CA;
+}
+
+.apply-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.apply-slots-grid .text-input {
+  width: 100%;
+}
+
+.slot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.slot-chip {
+  appearance: none;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+}
+
+.slot-chip:hover {
+  background: #EEF2FF;
+  border-color: #6366F1;
+  color: #3730A3;
+}
+
+.phrase-bank-details {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+.phrase-bank-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.phrase-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.phrase-bank-group strong {
+  display: block;
+  font-size: 12px;
+  color: #78350F;
+  margin-bottom: 4px;
+}
+
+.apply-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.word-count-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.word-count-badge.wc-good {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+
+.word-count-badge.wc-warn {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+}
+
+.word-count-badge.wc-low {
+  background: #E0E7FF;
+  color: #3730A3;
+  border: 1px solid #C7D2FE;
+}
+
+.apply-essay-box {
+  padding: 14px 16px;
+  background: #FCFBF9;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+}

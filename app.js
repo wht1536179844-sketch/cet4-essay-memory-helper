@@ -2,25 +2,36 @@
   "use strict";
 
   const DATA = window.ESSAY_DATA;
+  const MODES = window.TEMPLATE_MODES;
+  const APPLY_DATA = window.APPLY_DATA;
   const STORAGE_KEY = "cet4_essay_helper_v1";
 
   const defaultState = {
     view: "day1",
-    selectedSentenceByDay: { day1: 1, day2: 5, day3: 10, day4: 13 },
+    templateMode: "simple", // "simple" | "standard"
+    selectedSentenceByMode: {
+      simple: { day1: 1, day2: 3, day3: 7, day4: 9 },
+      standard: { day1: 1, day2: 5, day3: 10, day4: 13 }
+    },
     activeStep: 1,
     step3Mode: "puzzle", // "puzzle" | "cloze"
     clozeLevel: 0.3,
-    readCounts: {},
-    masteredSentences: [],
+    readCountsByMode: { simple: {}, standard: {} },
+    masteredByMode: { simple: [], standard: [] },
     masteredWords: [],
     weakWords: [],
-    checklists: {},
+    checklistsByMode: { simple: {}, standard: {} },
     selectedPhrases: ["solve problems", "face the future"],
     accent: "en-US",
     rate: 0.78,
     day5Tab: "chain",
     sampleIndex: 0,
-    hideBlanks: false
+    hideBlanks: false,
+    speedMaskMode: "show", // "show" | "first" | "hide"
+    speedRevealed: {},
+    applyTopicId: "ai",
+    applyInputs: {},
+    applyHideBlanks: false
   };
 
   let state = loadState();
@@ -87,17 +98,67 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
-      return {
-        ...structuredClone(defaultState),
+      const base = structuredClone(defaultState);
+      const merged = {
+        ...base,
         ...parsed,
-        selectedSentenceByDay: {
-          ...defaultState.selectedSentenceByDay,
-          ...(parsed.selectedSentenceByDay || {})
+        selectedSentenceByMode: {
+          simple: { ...base.selectedSentenceByMode.simple, ...(parsed.selectedSentenceByMode?.simple || {}) },
+          standard: {
+            ...base.selectedSentenceByMode.standard,
+            ...(parsed.selectedSentenceByDay || {}),
+            ...(parsed.selectedSentenceByMode?.standard || {})
+          }
+        },
+        readCountsByMode: {
+          simple: { ...(parsed.readCountsByMode?.simple || {}) },
+          standard: { ...(parsed.readCounts || {}), ...(parsed.readCountsByMode?.standard || {}) }
+        },
+        masteredByMode: {
+          simple: Array.isArray(parsed.masteredByMode?.simple) ? parsed.masteredByMode.simple : [],
+          standard: Array.isArray(parsed.masteredByMode?.standard)
+            ? parsed.masteredByMode.standard
+            : (Array.isArray(parsed.masteredSentences) ? parsed.masteredSentences : [])
+        },
+        checklistsByMode: {
+          simple: { ...(parsed.checklistsByMode?.simple || {}) },
+          standard: { ...(parsed.checklists || {}), ...(parsed.checklistsByMode?.standard || {}) }
         }
       };
+      if (merged.view === "day5") merged.view = "speed";
+      return merged;
     } catch (e) {
       return structuredClone(defaultState);
     }
+  }
+
+  function getActiveModeKey() {
+    return state.templateMode === "standard" ? "standard" : "simple";
+  }
+
+  function getActiveModeData() {
+    return MODES[getActiveModeKey()];
+  }
+
+  function getModeMastered() {
+    const key = getActiveModeKey();
+    if (!Array.isArray(state.masteredByMode[key])) state.masteredByMode[key] = [];
+    return state.masteredByMode[key];
+  }
+
+  function getModeSelectedByDay() {
+    const key = getActiveModeKey();
+    return state.selectedSentenceByMode[key];
+  }
+
+  function getModeReadCounts() {
+    const key = getActiveModeKey();
+    return state.readCountsByMode[key];
+  }
+
+  function getModeChecklists() {
+    const key = getActiveModeKey();
+    return state.checklistsByMode[key];
   }
 
   function saveState() {
@@ -118,12 +179,12 @@
   }
 
   function getSentenceById(id) {
-    return DATA.sentences.find((s) => s.id === id);
+    return getActiveModeData().sentences.find((s) => s.id === id);
   }
 
-  // 根据第13句的6选2短语动态返回练手句与意群
+  // 根据原版第13句的6选2短语动态返回练手句与意群
   function getEffectiveSentence(s) {
-    if (s.id !== 13) return s;
+    if (!s || getActiveModeKey() !== "standard" || s.id !== 13) return s;
     const [a, b] = state.selectedPhrases.length === 2
       ? state.selectedPhrases
       : ["solve problems", "face the future"];
@@ -312,18 +373,56 @@
   }
 
   // ================= 顶部状态与鼓励语 =================
+  function updateModeUI() {
+    const modeKey = getActiveModeKey();
+    const modeData = getActiveModeData();
+    document.getElementById("modeSimpleBtn")?.classList.toggle("active", modeKey === "simple");
+    document.getElementById("modeStandardBtn")?.classList.toggle("active", modeKey === "standard");
+    const hintEl = document.getElementById("modeHintText");
+    if (hintEl) hintEl.textContent = modeData.shortDesc;
+
+    const subMap = modeKey === "simple"
+      ? { day1: "开头+利弊 (2句)", day2: "好处+坏处 (4句)", day3: "提措施建议 (2句)", day4: "万能结尾 (1句)" }
+      : { day1: "开头+亮态度 (4句)", day2: "好处+坏处 (5句)", day3: "提措施建议 (3句)", day4: "万能结尾 (2句)" };
+
+    Object.entries(subMap).forEach(([dayKey, text]) => {
+      const el = document.querySelector(`[data-day-sub="${dayKey}"]`);
+      if (el) el.textContent = text;
+    });
+
+    const countdownEl = document.getElementById("examCountdownBadge");
+    if (countdownEl) {
+      const now = new Date();
+      const examDate = new Date("2026-12-12T09:00:00+08:00");
+      const diffDays = Math.ceil((examDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        countdownEl.textContent = `⏰ 距四级考试仅剩 ${diffDays} 天`;
+      } else if (diffDays === 0) {
+        countdownEl.textContent = "🔥 就是今天 · 稳住必过";
+      } else {
+        countdownEl.textContent = "🎯 考前冲刺模式";
+      }
+    }
+  }
+
   function updateHeaderStats() {
+    updateModeUI();
+    const modeData = getActiveModeData();
+    const total = modeData.totalSentences;
+    const mastered = getModeMastered();
     const countEl = document.getElementById("masteredCount");
+    const totalEl = document.getElementById("totalSentenceCount");
     const barEl = document.getElementById("overallProgressBar");
     const rescueBadge = document.getElementById("rescueBadge");
-    const count = state.masteredSentences.length;
+    const count = mastered.length;
     if (countEl) countEl.textContent = String(count);
-    if (barEl) barEl.style.width = `${Math.round((count / 14) * 100)}%`;
+    if (totalEl) totalEl.textContent = String(total);
+    if (barEl) barEl.style.width = `${Math.round((count / total) * 100)}%`;
 
-    const unmasteredCount = 14 - count;
+    const unmasteredCount = total - count;
     const weakCount = state.weakWords.length;
     if (rescueBadge) {
-      rescueBadge.textContent = weakCount > 0 || unmasteredCount < 14
+      rescueBadge.textContent = weakCount > 0 || unmasteredCount < total
         ? `待稳固 ${unmasteredCount}句·${weakCount}词`
         : "考前3分钟";
     }
@@ -349,9 +448,15 @@
     const main = document.getElementById("mainContent");
     if (!main) return;
 
-    if (state.view === "day5") {
-      main.innerHTML = renderDay5View();
-      bindDay5Events();
+    if (state.view === "speed") {
+      main.innerHTML = renderSpeedView();
+      bindSpeedEvents();
+      return;
+    }
+
+    if (state.view === "apply") {
+      main.innerHTML = renderApplyView();
+      bindApplyEvents();
       return;
     }
 
@@ -361,7 +466,8 @@
       return;
     }
 
-    const dayObj = DATA.days.find((d) => d.id === state.view) || DATA.days[0];
+    const modeDays = getActiveModeData().days;
+    const dayObj = modeDays.find((d) => d.id === state.view) || modeDays[0];
     main.innerHTML = renderDayView(dayObj);
     bindDayViewEvents(dayObj);
   }
@@ -387,16 +493,19 @@
   }
 
   function renderDayView(dayObj) {
-    const selectedId = state.selectedSentenceByDay[dayObj.id] || dayObj.sentenceIds[0];
+    const selectedByDay = getModeSelectedByDay();
+    const masteredList = getModeMastered();
+    const checklists = getModeChecklists();
+    const selectedId = selectedByDay[dayObj.id] || dayObj.sentenceIds[0];
     const rawSentence = getSentenceById(selectedId) || getSentenceById(dayObj.sentenceIds[0]);
     const sentence = getEffectiveSentence(rawSentence);
-    const isMastered = state.masteredSentences.includes(sentence.id);
-    const dayMasteredCount = dayObj.sentenceIds.filter((id) => state.masteredSentences.includes(id)).length;
+    const isMastered = masteredList.includes(sentence.id);
+    const dayMasteredCount = dayObj.sentenceIds.filter((id) => masteredList.includes(id)).length;
     const allDayDone = dayMasteredCount === dayObj.sentenceIds.length;
 
     const pillsHtml = dayObj.sentenceIds.map((id) => {
       const s = getSentenceById(id);
-      const done = state.masteredSentences.includes(id);
+      const done = masteredList.includes(id);
       return `
         <button type="button" class="sentence-pill ${id === sentence.id ? "active" : ""} ${done ? "mastered" : ""}" data-select-sentence="${id}">
           <span class="status-dot">${done ? "✅" : "○"}</span>
@@ -405,7 +514,7 @@
       `;
     }).join("");
 
-    const phrasePickerHtml = sentence.id === 13 ? `
+    const phrasePickerHtml = (getActiveModeKey() === "standard" && sentence.id === 13) ? `
       <div class="phrase-picker">
         <strong>🎯 考场 6 选 2 万能短语（点选任意 2 个，自动套入下方第 13 句练习）：</strong>
         <div class="phrase-grid">
@@ -417,7 +526,7 @@
       </div>
     ` : "";
 
-    const checklistArr = state.checklists[dayObj.id] || [];
+    const checklistArr = checklists[dayObj.id] || [];
     const checklistHtml = dayObj.checklist.map((item, idx) => `
       <label class="check-item">
         <input type="checkbox" data-check-idx="${idx}" ${checklistArr[idx] ? "checked" : ""} />
@@ -481,7 +590,7 @@
 
   function renderStepContent(sentence) {
     if (state.activeStep === 1) {
-      const count = state.readCounts[sentence.id] || 0;
+      const count = getModeReadCounts()[sentence.id] || 0;
       return `
         <p style="margin:0;font-size:14px;color:var(--text-muted);">
           别一口气背整句！按蓝框意群一拍一拍念熟（点卡片空白处或「🔊 读整拍」听整拍；<strong>点具体单词直接弹谐音秒记卡</strong>）：
@@ -679,13 +788,17 @@
   }
 
   function bindDayViewEvents(dayObj) {
-    const selectedId = state.selectedSentenceByDay[dayObj.id] || dayObj.sentenceIds[0];
-    const sentence = getEffectiveSentence(getSentenceById(selectedId));
+    const selectedByDay = getModeSelectedByDay();
+    const masteredList = getModeMastered();
+    const readCounts = getModeReadCounts();
+    const checklists = getModeChecklists();
+    const selectedId = selectedByDay[dayObj.id] || dayObj.sentenceIds[0];
+    const sentence = getEffectiveSentence(getSentenceById(selectedId) || getSentenceById(dayObj.sentenceIds[0]));
 
     document.querySelectorAll("[data-select-sentence]").forEach((btn) => {
       btn.addEventListener("click", () => {
         stopSpeech();
-        state.selectedSentenceByDay[dayObj.id] = Number(btn.dataset.selectSentence);
+        selectedByDay[dayObj.id] = Number(btn.dataset.selectSentence);
         activePracticeWord = null;
         wordFeedback = null;
         dictationState = { showHint: false, input: "", result: null };
@@ -717,9 +830,9 @@
     });
 
     document.getElementById("toggleMasterSentenceBtn")?.addEventListener("click", () => {
-      const idx = state.masteredSentences.indexOf(sentence.id);
-      if (idx === -1) state.masteredSentences.push(sentence.id);
-      else state.masteredSentences.splice(idx, 1);
+      const idx = masteredList.indexOf(sentence.id);
+      if (idx === -1) masteredList.push(sentence.id);
+      else masteredList.splice(idx, 1);
       saveState();
       render();
     });
@@ -761,7 +874,7 @@
       speakChunksSequentially(sentence.chunks);
     });
     document.getElementById("readCheckBtn")?.addEventListener("click", () => {
-      state.readCounts[sentence.id] = (state.readCounts[sentence.id] || 0) + 1;
+      readCounts[sentence.id] = (readCounts[sentence.id] || 0) + 1;
       saveState();
       render();
     });
@@ -889,8 +1002,8 @@
       dictationState.input = val;
       const res = compareSentence(sentence.practiceSentence, val);
       dictationState.result = res;
-      if (res.accuracy >= 90 && !state.masteredSentences.includes(sentence.id)) {
-        state.masteredSentences.push(sentence.id);
+      if (res.accuracy >= 90 && !masteredList.includes(sentence.id)) {
+        masteredList.push(sentence.id);
       }
       // 把漏掉的易错词加入急救本
       const missedNorms = new Set(
@@ -910,8 +1023,8 @@
     document.querySelectorAll("[data-check-idx]").forEach((cb) => {
       cb.addEventListener("change", () => {
         const idx = Number(cb.dataset.checkIdx);
-        if (!state.checklists[dayObj.id]) state.checklists[dayObj.id] = [];
-        state.checklists[dayObj.id][idx] = cb.checked;
+        if (!checklists[dayObj.id]) checklists[dayObj.id] = [];
+        checklists[dayObj.id][idx] = cb.checked;
         saveState();
       });
     });
@@ -924,161 +1037,133 @@
     return `${m}:${s}`;
   }
 
-  function renderDay5View() {
-    const day5 = DATA.days[4];
-    const checklistArr = state.checklists.day5 || [];
+  // ================= 🔥 全篇速背视图 =================
+  function renderSpeedView() {
+    const modeData = getActiveModeData();
+    const modeKey = getActiveModeKey();
+    const masteredList = getModeMastered();
+    const maskMode = state.speedMaskMode || "show";
 
-    let bodyHtml = "";
-    if (state.day5Tab === "chain") {
-      bodyHtml = `
-        <div class="timer-bar">
-          <span>⏱️ 10 分钟盲默倒计时：</span>
-          <span class="timer-display" id="day5TimerDisplay">${formatTimer(day5Timer.remaining)}</span>
-          <button type="button" class="btn btn-indigo btn-sm" id="toggleTimerBtn">${day5Timer.running ? "暂停" : "开始计时"}</button>
-          <button type="button" class="btn btn-soft btn-sm" id="resetTimerBtn">重置 10:00</button>
-        </div>
-        ${DATA.day5Chain.map((p) => `
-          <div class="chain-para">
-            <strong style="display:block;margin-bottom:6px;color:var(--primary);">${escapeHtml(p.title)}</strong>
-            ${p.items.map((item) => {
-              const s = getEffectiveSentence(getSentenceById(item.id));
-              const rev = day5Revealed[item.id];
-              return `
-                <div class="chain-sentence-row">
-                  <div style="flex:1;min-width:220px;">
-                    <span>(${item.id}) ${escapeHtml(item.zh)}</span>
-                    ${rev === "hint" ? `<div class="hint-box" style="margin:6px 0 0;">${escapeHtml(buildFirstLetterHint(s.practiceSentence))}</div>` : ""}
-                    ${rev === "full" ? `<div style="margin-top:4px;font-weight:600;color:var(--indigo);">${renderClickableWords(s.practiceSentence)}</div>` : ""}
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="button" class="chip-btn" data-chain-reveal="${item.id}" data-mode="hint">首字母</button>
-                    <button type="button" class="chip-btn" data-chain-reveal="${item.id}" data-mode="full">看英文</button>
-                    ${hasSpeech ? `<button type="button" class="chip-btn" data-chain-speak="${item.id}">🔊</button>` : ""}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `).join("")}
-
-        <div style="margin-top:16px;">
-          <label style="display:block;font-weight:600;margin-bottom:6px;">✍️ 整篇盲默区（可直接默写 14 句并核对）：</label>
-          <textarea class="textarea-input" id="day5FullInput" style="min-height:150px;" placeholder="看着上面的中文逻辑链，一口气把 14 句默写在这里...">${escapeHtml(day5FullInput)}</textarea>
-          <div class="step-action-row">
-            <button type="button" class="btn btn-primary" id="checkDay5FullBtn">对照 14 句标准模板</button>
-          </div>
-          ${day5FullResult ? renderDiffResult(day5FullResult) : ""}
-        </div>
-      `;
-    } else if (state.day5Tab === "samples") {
-      const sample = DATA.sampleEssays[state.sampleIndex] || DATA.sampleEssays[0];
-      bodyHtml = `
-        <div class="step-action-row" style="margin-top:0;margin-bottom:14px;">
-          ${DATA.sampleEssays.map((es, i) => `
-            <button type="button" class="chip-btn ${i === state.sampleIndex ? "active" : ""}" data-sample-idx="${i}">
-              ${escapeHtml(es.title.split("：")[0])}
-            </button>
-          `).join("")}
-          <button type="button" class="btn btn-amber btn-sm" id="toggleBlanksBtn">
-            ${state.hideBlanks ? "👀 显示蓝字填空" : "🙈 隐藏蓝字自测"}
-          </button>
-        </div>
-        <div style="padding:10px 14px;background:var(--indigo-soft);border-radius:8px;margin-bottom:14px;">
-          <strong>真题题目：</strong>${escapeHtml(sample.prompt)}
-          <div style="font-size:13px;color:var(--text-muted);">黑色字 = 你背好的 14 句万能模板；蓝色下划线 = 考场只需自己填的少量内容</div>
-        </div>
-        <div class="essay-body">
-          ${sample.paragraphs.map((para) => `
-            <p>${para.map((seg) => {
-              if (!seg.blank) return renderClickableWords(seg.t);
-              if (state.hideBlanks) {
-                return `<span class="essay-blank hidden-blank" data-raw-blank="${escapeHtml(seg.t)}" title="点击揭晓">${escapeHtml(seg.t)}</span>`;
-              }
-              return `<span class="essay-blank">${renderClickableWords(seg.t)}</span>`;
-            }).join("")}</p>
-          `).join("")}
-        </div>
-      `;
-    } else {
-      bodyHtml = `
-        <p style="margin:0 0 8px;font-size:14px;color:var(--text-muted);">
-          输入任意四级真题的 6 个核心短语，立刻生成完整 4 段满分结构范文，体会“背 14 句就能套万物”的感觉：
-        </p>
-        <div class="workshop-grid">
-          <div class="field-group">
-            <label>1. 开头主题（如 using AI tools to assist learning）</label>
-            <input type="text" class="text-input" id="wsTopic" value="using AI tools to assist learning" style="width:100%;" />
-          </div>
-          <div class="field-group">
-            <label>2. 正面好处短语（it will ...）</label>
-            <input type="text" class="text-input" id="wsBenefit" value="help students learn more efficiently and enjoy a more convenient study experience" style="width:100%;" />
-          </div>
-          <div class="field-group">
-            <label>3. 反面问题短语（it may ...）</label>
-            <input type="text" class="text-input" id="wsProblem" value="cause over-reliance problems in our daily life and even bring pressure to independent thinking" style="width:100%;" />
-          </div>
-          <div class="field-group">
-            <label>4. 措施对象（默认 the relevant authorities）</label>
-            <input type="text" class="text-input" id="wsAuthority" value="the school authorities" style="width:100%;" />
-          </div>
-          <div class="field-group">
-            <label>5. 号召大众做什么（encourage more people to ...）</label>
-            <input type="text" class="text-input" id="wsAction" value="use these tools wisely" style="width:100%;" />
-          </div>
-          <div class="field-group">
-            <label>6. 结尾指代对象（the positive role of ...）</label>
-            <input type="text" class="text-input" id="wsObject" value="modern technology" style="width:100%;" />
-          </div>
-        </div>
-        <div class="step-action-row">
-          <button type="button" class="btn btn-primary" id="generateEssayBtn">✨ 生成完整 4 段范文</button>
-          <button type="button" class="btn btn-soft" id="copyEssayBtn">📋 一键复制</button>
-        </div>
-        <div class="card" style="margin-top:14px;background:#FCFBF9;">
-          <div class="essay-body" id="wsOutput"></div>
-        </div>
-      `;
-    }
+    const chainHtml = modeData.day5Chain.map((p) => `
+      <div class="chain-para">
+        <strong style="display:block;margin-bottom:8px;color:var(--primary);">${escapeHtml(p.title)}</strong>
+        ${p.items.map((item) => {
+          const s = getEffectiveSentence(getSentenceById(item.id));
+          if (!s) return "";
+          const isMastered = masteredList.includes(s.id);
+          const revealed = Boolean(state.speedRevealed[s.id]);
+          let enBlock = "";
+          if (maskMode === "show" || revealed) {
+            enBlock = `<div class="speed-en">${renderClickableWords(s.practiceSentence)}</div>`;
+          } else if (maskMode === "first") {
+            enBlock = `<div class="hint-box speed-hint" data-speed-flip="${s.id}" title="点击揭晓完整英文">${escapeHtml(buildFirstLetterHint(s.practiceSentence))}</div>`;
+          } else {
+            enBlock = `<button type="button" class="speed-mask-box" data-speed-flip="${s.id}">🙈 已遮盖英文（点击翻看原句）</button>`;
+          }
+          return `
+            <div class="speed-card ${isMastered ? "mastered" : ""}">
+              <div class="speed-card-main">
+                <div class="speed-zh"><strong>(${item.id})</strong> ${escapeHtml(item.zh)}</div>
+                ${enBlock}
+              </div>
+              <div class="speed-card-actions">
+                ${maskMode !== "show" ? `<button type="button" class="chip-btn" data-speed-flip="${s.id}">${revealed ? "遮住" : "翻看"}</button>` : ""}
+                ${hasSpeech ? `<button type="button" class="chip-btn" data-speed-speak="${s.id}">🔊</button>` : ""}
+                <button type="button" class="chip-btn ${isMastered ? "active" : ""}" data-speed-master="${s.id}">${isMastered ? "✅ 已拿稳" : "标为拿下"}</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
 
     return `
       <section class="card day-header-card">
-        <h2 class="day-title">${escapeHtml(day5.title)}</h2>
-        <div class="review-tip-box">💡 ${escapeHtml(day5.reviewTip)}</div>
+        <div class="day-header-top">
+          <div>
+            <h2 class="day-title">🔥 全篇速背 · 一屏搞定 ${modeData.totalSentences} 句</h2>
+            <span class="day-meta-pill">${modeKey === "simple" ? "保命极简版 · 约 150 词 · 10 分钟通背" : "原版高阶版 · 14 句"}</span>
+          </div>
+          ${hasSpeech ? `<button type="button" class="btn btn-indigo btn-sm" id="speakAllTemplateBtn">🔊 连读整篇模板</button>` : ""}
+        </div>
+        <div class="review-tip-box">
+          💡 考前最高效背法：先点「只看首字母」看着中文剧情顺一遍，卡住就点单句翻看，最后在下面盲默通关！
+        </div>
       </section>
 
       <section class="card">
-        <div class="submode-switch">
-          <button type="button" class="chip-btn ${state.day5Tab === "chain" ? "active" : ""}" data-d5-tab="chain">🧠 10 分钟中文逻辑链盲默</button>
-          <button type="button" class="chip-btn ${state.day5Tab === "samples" ? "active" : ""}" data-d5-tab="samples">📘 3 篇真题蓝字对照</button>
-          <button type="button" class="chip-btn ${state.day5Tab === "workshop" ? "active" : ""}" data-d5-tab="workshop">🛠️ 考场万能套题器</button>
+        <div class="speed-toolbar">
+          <div class="submode-switch" style="margin-bottom:0;">
+            <button type="button" class="chip-btn ${maskMode === "show" ? "active" : ""}" data-speed-mask="show">👀 全部显示</button>
+            <button type="button" class="chip-btn ${maskMode === "first" ? "active" : ""}" data-speed-mask="first">🪄 只看首字母</button>
+            <button type="button" class="chip-btn ${maskMode === "hide" ? "active" : ""}" data-speed-mask="hide">🙈 全部遮盖自测</button>
+          </div>
+          <div class="timer-bar" style="margin-bottom:0;padding:8px 12px;">
+            <span>⏱️ 10 分钟倒计时：</span>
+            <span class="timer-display" id="day5TimerDisplay">${formatTimer(day5Timer.remaining)}</span>
+            <button type="button" class="btn btn-indigo btn-sm" id="toggleTimerBtn">${day5Timer.running ? "暂停" : "开始"}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="resetTimerBtn">重置</button>
+          </div>
         </div>
-        ${bodyHtml}
-      </section>
 
-      <section class="card checklist-card">
-        <h3 style="margin:0 0 6px;font-size:16px;">📋 Day 5 收官打卡</h3>
-        <div class="checklist-items">
-          ${day5.checklist.map((item, idx) => `
-            <label class="check-item">
-              <input type="checkbox" data-d5-check="${idx}" ${checklistArr[idx] ? "checked" : ""} />
-              <span>${escapeHtml(item)}</span>
-            </label>
-          `).join("")}
+        ${chainHtml}
+
+        <div style="margin-top:16px;">
+          <label style="display:block;font-weight:600;margin-bottom:6px;">✍️ 整篇盲默验收区（对照当前 ${modeData.totalSentences} 句模板）：</label>
+          <textarea class="textarea-input" id="day5FullInput" style="min-height:140px;" placeholder="看着上面的中文逻辑链，一口气把 ${modeData.totalSentences} 句默写在这里...">${escapeHtml(day5FullInput)}</textarea>
+          <div class="step-action-row">
+            <button type="button" class="btn btn-primary" id="checkDay5FullBtn">对照 ${modeData.totalSentences} 句标准模板</button>
+            <button type="button" class="btn btn-soft btn-sm" id="clearDay5FullBtn">清空</button>
+          </div>
+          ${day5FullResult ? renderDiffResult(day5FullResult) : ""}
         </div>
       </section>
     `;
   }
 
-  function bindDay5Events() {
-    document.querySelectorAll("[data-d5-tab]").forEach((btn) => {
+  function bindSpeedEvents() {
+    document.querySelectorAll("[data-speed-mask]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.day5Tab = btn.dataset.d5Tab;
+        state.speedMaskMode = btn.dataset.speedMask;
+        state.speedRevealed = {};
         saveState();
         render();
       });
     });
 
-    // 倒计时
+    document.querySelectorAll("[data-speed-flip]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const sid = Number(el.dataset.speedFlip);
+        state.speedRevealed[sid] = !state.speedRevealed[sid];
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-speed-speak]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = getEffectiveSentence(getSentenceById(Number(btn.dataset.speedSpeak)));
+        if (s) speakText(s.practiceSentence);
+      });
+    });
+
+    document.querySelectorAll("[data-speed-master]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sid = Number(btn.dataset.speedMaster);
+        const list = getModeMastered();
+        const idx = list.indexOf(sid);
+        if (idx === -1) list.push(sid);
+        else list.splice(idx, 1);
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("speakAllTemplateBtn")?.addEventListener("click", () => {
+      const fullText = getActiveModeData().sentences.map((s) => getEffectiveSentence(s).practiceSentence).join(" ");
+      speakText(fullText);
+    });
+
     document.getElementById("toggleTimerBtn")?.addEventListener("click", () => {
       if (day5Timer.running) {
         clearInterval(day5Timer.intervalId);
@@ -1098,6 +1183,7 @@
       }
       render();
     });
+
     document.getElementById("resetTimerBtn")?.addEventListener("click", () => {
       clearInterval(day5Timer.intervalId);
       day5Timer.running = false;
@@ -1105,43 +1191,294 @@
       render();
     });
 
-    document.querySelectorAll("[data-chain-reveal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.dataset.chainReveal);
-        const mode = btn.dataset.mode;
-        day5Revealed[id] = day5Revealed[id] === mode ? null : mode;
-        render();
-      });
-    });
-    document.querySelectorAll("[data-chain-speak]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const s = getEffectiveSentence(getSentenceById(Number(btn.dataset.chainSpeak)));
-        speakText(s.practiceSentence);
-      });
-    });
-
     document.getElementById("checkDay5FullBtn")?.addEventListener("click", () => {
       const val = document.getElementById("day5FullInput")?.value || "";
       day5FullInput = val;
-      const fullTemplate = DATA.sentences.map((s) => getEffectiveSentence(s).practiceSentence).join(" ");
+      const fullTemplate = getActiveModeData().sentences.map((s) => getEffectiveSentence(s).practiceSentence).join(" ");
       day5FullResult = compareSentence(fullTemplate, val);
       render();
     });
 
-    // 范文对照
-    document.querySelectorAll("[data-sample-idx]").forEach((btn) => {
+    document.getElementById("clearDay5FullBtn")?.addEventListener("click", () => {
+      day5FullInput = "";
+      day5FullResult = null;
+      render();
+    });
+  }
+
+  // ================= 🎯 套题实战视图 =================
+  function getActiveApplyTopic() {
+    return APPLY_DATA.topics.find((t) => t.id === state.applyTopicId) || APPLY_DATA.topics[0];
+  }
+
+  function getApplySlotValues(topic) {
+    const saved = state.applyInputs[topic.id] || {};
+    return {
+      topic: saved.topic ?? topic.slots.topic,
+      benefit: saved.benefit ?? topic.slots.benefit,
+      problem: saved.problem ?? topic.slots.problem,
+      authority: saved.authority ?? topic.slots.authority,
+      action: saved.action ?? topic.slots.action
+    };
+  }
+
+  function buildAppliedEssayParagraphs(topic, vals, modeKey) {
+    const t = vals.topic.trim() || topic.slots.topic;
+    const b = vals.benefit.trim() || topic.slots.benefit;
+    const p = vals.problem.trim() || topic.slots.problem;
+    const a = vals.authority.trim() || topic.slots.authority;
+    const act = vals.action.trim() || topic.slots.action;
+    const obj = topic.slots.stdObject || "this practice";
+    const closing = topic.slots.stdClosing || "solve problems and face the future";
+
+    if (modeKey === "simple") {
+      return [
+        [
+          { t: "With the rapid development of society, " },
+          { t: t, blank: true },
+          { t: " has become more and more important. It is natural for us to think about its advantages and disadvantages." }
+        ],
+        [
+          { t: "On the one hand, there is no doubt that it brings many benefits. For example, it helps people " },
+          { t: b, blank: true },
+          { t: " and live a better life. On the other hand, some people hold the opposite view and worry about its bad effects. For example, it may " },
+          { t: p, blank: true },
+          { t: " in our daily life." }
+        ],
+        [
+          { t: "Therefore, we should take active measures to deal with this issue. " },
+          { t: a, blank: true },
+          { t: " should make clear rules, and we should also " },
+          { t: act, blank: true },
+          { t: "." }
+        ],
+        [
+          { t: "In short, everything has two sides, so we should treat this issue in a wise and proper way." }
+        ]
+      ];
+    }
+
+    return [
+      [
+        { t: "With the rapid development of society, " },
+        { t: t, blank: true },
+        { t: " has become increasingly important for people. It's quite natural for us to ponder the pros and cons of this practice. The following reasons can account for my perspective on this matter." }
+      ],
+      [
+        { t: "First of all, there is no doubt that this practice is beneficial. Based on big data, most people think it has many advantages. For example, it will help people " },
+        { t: b, blank: true },
+        { t: ", making our life better and more meaningful. On the other hand, some people hold the opposite view. They insist that this practice will have negative impacts in the long run. For example, it may " },
+        { t: p, blank: true },
+        { t: "." }
+      ],
+      [
+        { t: "In addition, we should take proactive and effective measures in response to this issue. On one hand, " },
+        { t: a, blank: true },
+        { t: " should enhance their management practices and provide better support—for example, by establishing clear rules and offering necessary guidance. On the other hand, we can also encourage more people to " },
+        { t: act, blank: true },
+        { t: ", thereby fully leveraging the positive role of " },
+        { t: obj, blank: true },
+        { t: "." }
+      ],
+      [
+        { t: "Last but not least, " },
+        { t: obj, blank: true },
+        { t: " is just like a window opening a new world for us, through which we can better " },
+        { t: closing, blank: true },
+        { t: ". Of course, everything has two sides, so we should treat this issue in a rational and dialectical way." }
+      ]
+    ];
+  }
+
+  function countEnglishWords(paragraphs) {
+    const text = paragraphs.map((para) => para.map((seg) => seg.t).join("")).join(" ");
+    const matches = text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g);
+    return matches ? matches.length : 0;
+  }
+
+  function renderApplyEssayPreview(topic) {
+    const vals = getApplySlotValues(topic);
+    const modeKey = getActiveModeKey();
+    const paragraphs = buildAppliedEssayParagraphs(topic, vals, modeKey);
+    const wordCount = countEnglishWords(paragraphs);
+    const isGolden = wordCount >= 120 && wordCount <= 180;
+    const badgeClass = isGolden ? "wc-good" : (wordCount > 180 ? "wc-warn" : "wc-low");
+    const badgeMsg = isGolden
+      ? `✅ ${wordCount} 词（四级 120–180 黄金字数区间）`
+      : (wordCount > 180 ? `⚠️ ${wordCount} 词（偏长，考场注意书写速度）` : `📝 ${wordCount} 词（可稍微加长好处/坏处短语）`);
+
+    const html = paragraphs.map((para) => `
+      <p>${para.map((seg) => {
+        if (!seg.blank) return renderClickableWords(seg.t);
+        if (state.applyHideBlanks) {
+          return `<span class="essay-blank hidden-blank" data-raw-blank="${escapeHtml(seg.t)}" title="点击揭晓">${escapeHtml(seg.t)}</span>`;
+        }
+        return `<span class="essay-blank">${renderClickableWords(seg.t)}</span>`;
+      }).join("")}</p>
+    `).join("");
+
+    return { html, wordCount, badgeClass, badgeMsg, plainText: paragraphs.map((p) => p.map((s) => s.t).join("")).join("\n\n") };
+  }
+
+  function renderApplyView() {
+    const topic = getActiveApplyTopic();
+    const vals = getApplySlotValues(topic);
+    const preview = renderApplyEssayPreview(topic);
+
+    const slotMeta = [
+      { key: "topic", label: "1. 主题词（抄题目里的动作/话题）", placeholder: "如 using AI tools to assist study" },
+      { key: "benefit", label: "2. 好处短语（helps people ...）", placeholder: "如 save time and learn more efficiently" },
+      { key: "problem", label: "3. 坏处短语（it may ...）", placeholder: "如 cause some problems" },
+      { key: "authority", label: "4. 管理主体（谁来管）", placeholder: "如 Schools and teachers" },
+      { key: "action", label: "5. 个人行动（we should also ...）", placeholder: "如 use it wisely" }
+    ];
+
+    return `
+      <section class="card day-header-card">
+        <h2 class="day-title">🎯 考场套题实战 · 10 秒拆题直接套</h2>
+        <div class="apply-steps-grid">
+          ${APPLY_DATA.stepsGuide.map((g) => `
+            <div class="apply-step-box">
+              <span class="apply-step-tag">${escapeHtml(g.step)}</span>
+              <strong>${escapeHtml(g.title)}</strong>
+              <p>${escapeHtml(g.desc)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="topic-tabs">
+          ${APPLY_DATA.topics.map((t) => `
+            <button type="button" class="chip-btn ${t.id === topic.id ? "active" : ""}" data-apply-topic="${t.id}">
+              ${escapeHtml(t.title)}
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="prompt-banner">
+          <div class="prompt-en"><strong>真题题目：</strong>${escapeHtml(topic.prompt)}</div>
+          <div class="prompt-tip">💡 审题技巧：${escapeHtml(topic.examTip)}</div>
+        </div>
+
+        <div class="apply-slots-grid">
+          ${slotMeta.map((m) => `
+            <div class="field-group">
+              <label>${escapeHtml(m.label)}</label>
+              <input type="text" class="text-input" data-apply-input="${m.key}" value="${escapeHtml(vals[m.key])}" placeholder="${escapeHtml(m.placeholder)}" />
+              <div class="slot-chips">
+                ${(topic.options[m.key] || []).map((opt) => `
+                  <button type="button" class="slot-chip" data-fill-slot="${m.key}" data-fill-val="${escapeHtml(opt.text)}">
+                    + ${escapeHtml(opt.text)}（${escapeHtml(opt.zh)}）
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <details class="phrase-bank-details">
+          <summary>🧰 考场想不出短语？点开「万能急救积木库」（点一下直接填入上方对应空格）</summary>
+          <div class="phrase-bank-grid">
+            ${APPLY_DATA.phraseBank.map((group) => `
+              <div class="phrase-bank-group">
+                <strong>${escapeHtml(group.label)}</strong>
+                <div class="slot-chips">
+                  ${group.items.map((item) => `
+                    <button type="button" class="slot-chip" data-fill-slot="${group.slot}" data-fill-val="${escapeHtml(item.text)}">
+                      ${escapeHtml(item.text)}（${escapeHtml(item.zh)}）
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="apply-preview-head">
+          <div>
+            <h3 style="margin:0;font-size:17px;">📄 套题生成结果（黑色 = 你背的模板，蓝色 = 考场替换）</h3>
+            <span class="word-count-badge ${preview.badgeClass}" id="applyWordCountBadge">${preview.badgeMsg}</span>
+          </div>
+          <div class="step-action-row" style="margin-top:0;">
+            <button type="button" class="btn btn-amber btn-sm" id="toggleApplyBlanksBtn">
+              ${state.applyHideBlanks ? "👀 显示蓝字" : "🙈 隐藏蓝字自测"}
+            </button>
+            ${hasSpeech ? `<button type="button" class="btn btn-soft btn-sm" id="speakApplyEssayBtn">🔊 听读整篇</button>` : ""}
+            <button type="button" class="btn btn-soft btn-sm" id="copyApplyEssayBtn">📋 复制范文</button>
+            <button type="button" class="btn btn-soft btn-sm" id="resetApplyTopicBtn">↺ 恢复默认</button>
+          </div>
+        </div>
+        <div class="essay-body apply-essay-box" id="applyEssayOutput">
+          ${preview.html}
+        </div>
+      </section>
+    `;
+  }
+
+  function refreshApplyPreviewOnly() {
+    const topic = getActiveApplyTopic();
+    const preview = renderApplyEssayPreview(topic);
+    const out = document.getElementById("applyEssayOutput");
+    const badge = document.getElementById("applyWordCountBadge");
+    if (out) out.innerHTML = preview.html;
+    if (badge) {
+      badge.className = `word-count-badge ${preview.badgeClass}`;
+      badge.textContent = preview.badgeMsg;
+    }
+    document.querySelectorAll("#applyEssayOutput .essay-blank.hidden-blank").forEach((el) => {
+      el.addEventListener("click", () => {
+        el.classList.remove("hidden-blank");
+        const raw = el.dataset.rawBlank || el.textContent;
+        el.innerHTML = renderClickableWords(raw);
+      });
+    });
+  }
+
+  function bindApplyEvents() {
+    const topic = getActiveApplyTopic();
+
+    document.querySelectorAll("[data-apply-topic]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.sampleIndex = Number(btn.dataset.sampleIdx);
+        stopSpeech();
+        state.applyTopicId = btn.dataset.applyTopic;
         saveState();
         render();
       });
     });
-    document.getElementById("toggleBlanksBtn")?.addEventListener("click", () => {
-      state.hideBlanks = !state.hideBlanks;
+
+    document.querySelectorAll("[data-apply-input]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const key = inp.dataset.applyInput;
+        if (!state.applyInputs[topic.id]) state.applyInputs[topic.id] = {};
+        state.applyInputs[topic.id][key] = inp.value;
+        saveState();
+        refreshApplyPreviewOnly();
+      });
+    });
+
+    document.querySelectorAll("[data-fill-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.fillSlot;
+        const val = btn.dataset.fillVal;
+        if (!state.applyInputs[topic.id]) state.applyInputs[topic.id] = {};
+        state.applyInputs[topic.id][key] = val;
+        const inp = document.querySelector(`[data-apply-input="${key}"]`);
+        if (inp) inp.value = val;
+        saveState();
+        refreshApplyPreviewOnly();
+      });
+    });
+
+    document.getElementById("toggleApplyBlanksBtn")?.addEventListener("click", () => {
+      state.applyHideBlanks = !state.applyHideBlanks;
       saveState();
       render();
     });
-    document.querySelectorAll(".essay-blank.hidden-blank").forEach((el) => {
+
+    document.querySelectorAll("#applyEssayOutput .essay-blank.hidden-blank").forEach((el) => {
       el.addEventListener("click", () => {
         el.classList.remove("hidden-blank");
         const raw = el.dataset.rawBlank || el.textContent;
@@ -1149,49 +1486,28 @@
       });
     });
 
-    // 套题器
-    const renderWorkshopEssay = () => {
-      const out = document.getElementById("wsOutput");
-      if (!out) return;
-      const topic = document.getElementById("wsTopic")?.value.trim() || "this issue";
-      const benefit = document.getElementById("wsBenefit")?.value.trim() || "help people enjoy a more convenient life";
-      const problem = document.getElementById("wsProblem")?.value.trim() || "cause some problems in our daily life";
-      const authority = document.getElementById("wsAuthority")?.value.trim() || "the relevant authorities";
-      const action = document.getElementById("wsAction")?.value.trim() || "participate actively";
-      const obj = document.getElementById("wsObject")?.value.trim() || "this practice";
-      const [pA, pB] = state.selectedPhrases;
+    document.getElementById("speakApplyEssayBtn")?.addEventListener("click", () => {
+      const preview = renderApplyEssayPreview(topic);
+      speakText(preview.plainText);
+    });
 
-      out.innerHTML = `
-        <p>${renderClickableWords("With the rapid development of society,")} <span class="essay-blank">${renderClickableWords(topic)}</span> ${renderClickableWords("has become increasingly important for people. It's quite natural for us to ponder the pros and cons of this practice. The following reasons can account for my perspective on this matter.")}</p>
-        <p>${renderClickableWords("First of all, there is no doubt that this practice is beneficial. Based on big data, most people think it has many advantages. For example, it will")} <span class="essay-blank">${renderClickableWords(benefit)}</span>${renderClickableWords(", making our life better and more meaningful. On the other hand, some people hold the opposite view. They insist that this practice will have negative impacts in the long run. For example, it may")} <span class="essay-blank">${renderClickableWords(problem)}</span>.</p>
-        <p>${renderClickableWords("In addition, we should take proactive and effective measures in response to this issue. On one hand,")} <span class="essay-blank">${renderClickableWords(authority)}</span> ${renderClickableWords("should enhance their management practices and provide better support—for example, by establishing clear rules and offering necessary guidance. On the other hand, we can also encourage more people to")} <span class="essay-blank">${renderClickableWords(action)}</span>${renderClickableWords(", thereby fully leveraging the positive role of")} <span class="essay-blank">${renderClickableWords(obj)}</span>.</p>
-        <p>${renderClickableWords("Last but not least,")} <span class="essay-blank">${renderClickableWords(obj)}</span> ${renderClickableWords("is just like a window opening a new world for us, through which we can better")} <span class="essay-blank">${renderClickableWords(pA + " and " + pB)}</span>${renderClickableWords(". Of course, everything has two sides, so we should treat this issue in a rational and dialectical way.")}</p>
-      `;
-    };
-    if (state.day5Tab === "workshop") {
-      renderWorkshopEssay();
-      document.getElementById("generateEssayBtn")?.addEventListener("click", renderWorkshopEssay);
-      document.getElementById("copyEssayBtn")?.addEventListener("click", () => {
-        const text = document.getElementById("wsOutput")?.innerText || "";
-        navigator.clipboard?.writeText(text);
-        const btn = document.getElementById("copyEssayBtn");
-        if (btn) btn.textContent = "✅ 已复制到剪贴板";
-      });
-    }
+    document.getElementById("copyApplyEssayBtn")?.addEventListener("click", () => {
+      const preview = renderApplyEssayPreview(topic);
+      navigator.clipboard?.writeText(preview.plainText);
+      const btn = document.getElementById("copyApplyEssayBtn");
+      if (btn) btn.textContent = "✅ 已复制";
+    });
 
-    document.querySelectorAll("[data-d5-check]").forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const idx = Number(cb.dataset.d5Check);
-        if (!state.checklists.day5) state.checklists.day5 = [];
-        state.checklists.day5[idx] = cb.checked;
-        saveState();
-      });
+    document.getElementById("resetApplyTopicBtn")?.addEventListener("click", () => {
+      delete state.applyInputs[topic.id];
+      saveState();
+      render();
     });
   }
 
   // ================= 错词急救模式 =================
   function findWordMeta(wordStr) {
-    for (const s of DATA.sentences) {
+    for (const s of getActiveModeData().sentences) {
       const found = s.words.find((w) => w.word === wordStr);
       if (found) return found;
     }
@@ -1199,7 +1515,9 @@
   }
 
   function renderRescueView() {
-    const unmastered = DATA.sentences.filter((s) => !state.masteredSentences.includes(s.id));
+    const modeData = getActiveModeData();
+    const masteredList = getModeMastered();
+    const unmastered = modeData.sentences.filter((s) => !masteredList.includes(s.id));
     const weakList = state.weakWords.map(findWordMeta);
 
     return `
@@ -1245,9 +1563,9 @@
       </section>
 
       <section class="card">
-        <h3 style="margin-top:0;">2️⃣ 待稳固句子（当前 ${unmastered.length} / 14 句）</h3>
+        <h3 style="margin-top:0;">2️⃣ 待稳固句子（当前 ${unmastered.length} / ${modeData.totalSentences} 句）</h3>
         ${unmastered.length === 0
-          ? `<p class="feedback-banner feedback-ok">🏆 全部 14 句都已经标为「已稳稳拿下」了！去 Day 5 练一遍蓝字套题吧！</p>`
+          ? `<p class="feedback-banner feedback-ok">🏆 全部 ${modeData.totalSentences} 句都已经标为「已稳稳拿下」了！去「🎯 套题实战」练一遍真题吧！</p>`
           : unmastered.map((s) => `
               <div class="chain-sentence-row">
                 <div>
@@ -1266,7 +1584,7 @@
         const day = btn.dataset.jumpDay;
         const sid = Number(btn.dataset.jumpSentence);
         state.view = day;
-        state.selectedSentenceByDay[day] = sid;
+        getModeSelectedByDay()[day] = sid;
         state.activeStep = 1;
         saveState();
         render();
@@ -1501,7 +1819,23 @@
   }
 
   // ================= 全局事件 & 深呼吸弹窗 =================
+  function switchTemplateMode(newMode) {
+    if (state.templateMode === newMode) return;
+    stopSpeech();
+    state.templateMode = newMode;
+    puzzleState = { sentenceId: null, shuffled: [], chosen: [], message: "" };
+    clozeState = { sentenceId: null, level: state.clozeLevel, revealed: {} };
+    dictationState = { showHint: false, input: "", result: null };
+    day5FullResult = null;
+    state.speedRevealed = {};
+    saveState();
+    render();
+  }
+
   function initGlobalEvents() {
+    document.getElementById("modeSimpleBtn")?.addEventListener("click", () => switchTemplateMode("simple"));
+    document.getElementById("modeStandardBtn")?.addEventListener("click", () => switchTemplateMode("standard"));
+
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         stopSpeech();

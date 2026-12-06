@@ -2282,6 +2282,110 @@
     return buildFallbackMemory(cleaned);
   }
 
+  // 补充考前保命极简版高频词条
+  Object.assign(WORD_MEMORY_DB, {
+    "benefits": {
+      word: "benefits",
+      phonetic: "/ˈbenɪfɪts/",
+      syllables: "ben · e · fits",
+      zh: "n. 好处，益处（复数）",
+      homophone: "谐音「班内菲茨」：班里人人都有【好处】分。",
+      breakdown: "bene（好）+ fit（合适）+ s（复数）→ 带来好处的东西",
+      trap: "many benefits 后记得加 s，中间是 e 不是 a。",
+      backup: "advantages / good points"
+    },
+    "effects": {
+      word: "effects",
+      phonetic: "/ɪˈfekts/",
+      syllables: "ef · fects",
+      zh: "n. 影响，效果（复数）",
+      homophone: "谐音「一发可刺」：这一发产生巨大【影响】。",
+      breakdown: "ef（出）+ fect（做）+ s → 做出来的结果 = 影响",
+      trap: "双写 f：e-f-f-e-c-t-s，注意名词用 e，动词 affect 用 a。",
+      backup: "results / impacts"
+    },
+    "therefore": {
+      word: "therefore",
+      phonetic: "/ˈðeəfɔː(r)/",
+      syllables: "there · fore",
+      zh: "adv. 因此，所以",
+      homophone: "熟词拼盘：there（那里）+ fore（前面）→ 摆在前面的理由推导到这里 = 【因此】。",
+      breakdown: "there + fore（记住 e 不要漏，不是 therefor）",
+      trap: "结尾有个 e：t-h-e-r-e-f-o-r-e，句首后面加逗号。",
+      backup: "so"
+    },
+    "active": {
+      word: "active",
+      phonetic: "/ˈæktɪv/",
+      syllables: "ac · tive",
+      zh: "adj. 积极的，主动的",
+      homophone: "谐音「爱可踢五」：爱运动的人就是【积极的】。",
+      breakdown: "act（行动）+ ive（形容词）→ 爱行动的 = 积极的",
+      trap: "比 proactive 少前缀 pro-，拼写最稳。",
+      backup: "positive / good"
+    },
+    "government": {
+      word: "government",
+      phonetic: "/ˈɡʌvənmənt/",
+      syllables: "gov · ern · ment",
+      zh: "n. 政府",
+      homophone: "谐音「嘎文门特」：官方发红头文件的大门 = 【政府】。",
+      breakdown: "govern（治理）+ ment（名词后缀）",
+      trap: "千万别漏掉中间的 n！g-o-v-e-r-n-m-e-n-t。",
+      backup: "the country / authorities"
+    },
+    "proper": {
+      word: "proper",
+      phonetic: "/ˈprɒpə(r)/",
+      syllables: "prop · er",
+      zh: "adj. 恰当的，合适的",
+      homophone: "谐音「扑若波」：不偏不倚扑向正中 = 【恰当的】。",
+      breakdown: "prop + er，只有 6 个字母，比 dialectical 好背 10 倍。",
+      trap: "只有一个 p 在中间：p-r-o-p-e-r，别和 paper 混淆。",
+      backup: "right / good"
+    },
+    "deal": {
+      word: "deal",
+      phonetic: "/diːl/",
+      syllables: "deal",
+      zh: "v. 处理，应对（deal with）",
+      homophone: "谐音「丢」：把麻烦【处理】丢掉。",
+      breakdown: "d-e-a-l，固定搭配 deal with = 处理/应对。",
+      trap: "后面必须跟 with：deal with this issue。",
+      backup: "solve"
+    },
+    "worry": {
+      word: "worry",
+      phonetic: "/ˈwʌri/",
+      syllables: "wor · ry",
+      zh: "v. 担心（worry about）",
+      homophone: "谐音「哇瑞」：哇，瑞雪没下完好【担心】。",
+      breakdown: "wor + ry，双写 r，固定搭配 worry about。",
+      trap: "双写 r：w-o-r-r-y，后面用 about。",
+      backup: "fear"
+    },
+    "short": {
+      word: "short",
+      phonetic: "/ʃɔːt/",
+      syllables: "short",
+      zh: "adj. 短的（In short 简而言之）",
+      homophone: "熟词：shorts 是短裤，In short = 用最短的话说 = 【简而言之】。",
+      breakdown: "sh + ort，结尾常用短语：In short, ...",
+      trap: "结尾加逗号：In short, everything has two sides.",
+      backup: "all in all"
+    },
+    "live": {
+      word: "live",
+      phonetic: "/lɪv/",
+      syllables: "live",
+      zh: "v. 生活，居住（live a better life）",
+      homophone: "熟词：动词读“立夫”，live a better life = 【过上更好的生活】。",
+      breakdown: "l-i-v-e，和 life（名词）分清：live a ... life。",
+      trap: "动词用 live，后面的名词用 life，别写反。",
+      backup: "have / enjoy"
+    }
+  });
+
   window.WORD_MEMORY_DB = WORD_MEMORY_DB;
   window.lookupWordMemory = lookupWordMemory;
 })();

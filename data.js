@@ -537,3 +537,579 @@ window.ESSAY_DATA = {
     }
   ]
 };
+
+// ================= 双模式模板与考前套题实战数据 =================
+(function () {
+  const std = window.ESSAY_DATA;
+
+  const simpleDays = [
+    {
+      id: "day1",
+      dayNum: 1,
+      title: "Day 1｜只需背这 2 句（开头 + 引出利弊）",
+      duration: "今日任务：2 句 · 约 8 分钟（全都是初高中熟词）",
+      reviewTip: "考前保命版砍掉了一切生僻词！先把这 2 句念顺，默写 2 遍就过，别多停留。",
+      sentenceIds: [1, 2],
+      checklist: [
+        "① 按竖线节奏大声读 3 遍",
+        "② 盖住英文按中文默写 1 遍"
+      ]
+    },
+    {
+      id: "day2",
+      dayNum: 2,
+      title: "Day 2｜只需背这 4 句（写好处 + 写坏处）",
+      duration: "今日任务：4 句 · 约 15 分钟",
+      reviewTip: "两段对称结构：On the one hand (好处+例子) / On the other hand (坏处+例子)，记住对称就不容易忘词。",
+      sentenceIds: [3, 4, 5, 6],
+      checklist: [
+        "① 按竖线节奏大声读 3 遍",
+        "② 第 1–6 句连起来顺背 1 遍"
+      ]
+    },
+    {
+      id: "day3",
+      dayNum: 3,
+      title: "Day 3｜只需背这 2 句（提措施建议）",
+      duration: "今日任务：2 句 · 约 10 分钟",
+      reviewTip: "把原版 40 多词的超长句压成了 2 句人话：先表态采取措施，再写「官方定规则 + 我们明智使用」。",
+      sentenceIds: [7, 8],
+      checklist: [
+        "① 记牢 government / measures 拼写",
+        "② 第 1–8 句连贯顺背 1 遍"
+      ]
+    },
+    {
+      id: "day4",
+      dayNum: 4,
+      title: "Day 4｜只需背这 1 句（万能结尾收官）",
+      duration: "今日任务：1 句 + 全篇串联 · 约 10 分钟",
+      reviewTip: "最后 1 句收尾，去掉了难拼的 dialectical，换成 wise and proper。背完直接点上方「🔥 全篇速背」刷一遍！",
+      sentenceIds: [9],
+      checklist: [
+        "① 第 1–9 句从头到尾盲背 2 遍",
+        "② 去「🎯 套题实战」练 2 道真题"
+      ]
+    }
+  ];
+
+  const simpleSentences = [
+    {
+      id: 1,
+      day: 1,
+      paragraph: 1,
+      tag: "开头第1句 · 引出主题",
+      note: "用 more and more 替代 increasingly，零拼写压力",
+      english: "With the rapid development of society, [主题名词 / 动名词短语] has become more and more important.",
+      practiceSentence: "With the rapid development of society, this issue has become more and more important.",
+      chinese: "随着社会的快速发展，[主题] 变得越来越重要。",
+      chunks: [
+        { en: "With the rapid development of society,", zh: "随着社会快速发展" },
+        { en: "this issue", zh: "[主题]" },
+        { en: "has become more and more important.", zh: "变得越来越重要" }
+      ],
+      words: [
+        { word: "rapid", syllables: "ra-pid", tip: "快速的" },
+        { word: "development", syllables: "de-vel-op-ment", tip: "develop + ment" },
+        { word: "society", syllables: "so-ci-e-ty", tip: "中间是 ie" },
+        { word: "important", syllables: "im-por-tant", tip: "重要" }
+      ]
+    },
+    {
+      id: 2,
+      day: 1,
+      paragraph: 1,
+      tag: "开头第2句 · 引出利弊",
+      note: "用 think about 替代 ponder，advantages and disadvantages 替代 pros and cons",
+      english: "It is natural for us to think about its advantages and disadvantages.",
+      practiceSentence: "It is natural for us to think about its advantages and disadvantages.",
+      chinese: "我们很自然地会思考它的利与弊。",
+      chunks: [
+        { en: "It is natural for us to", zh: "对我们来说很自然去" },
+        { en: "think about", zh: "思考" },
+        { en: "its advantages and disadvantages.", zh: "它的优点和缺点" }
+      ],
+      words: [
+        { word: "natural", syllables: "nat-u-ral", tip: "nature 去 e + al" },
+        { word: "advantages", syllables: "ad-van-ta-ges", tip: "别漏复数 s" },
+        { word: "disadvantages", syllables: "dis-ad-van-ta-ges", tip: "dis + advantages" }
+      ]
+    },
+    {
+      id: 3,
+      day: 2,
+      paragraph: 2,
+      tag: "正文 · 亮出正面观点",
+      note: "固定句型：On the one hand + there is no doubt that",
+      english: "On the one hand, there is no doubt that it brings many benefits.",
+      practiceSentence: "On the one hand, there is no doubt that it brings many benefits.",
+      chinese: "一方面，毫无疑问它带来了很多好处。",
+      chunks: [
+        { en: "On the one hand,", zh: "一方面" },
+        { en: "there is no doubt that", zh: "毫无疑问" },
+        { en: "it brings many benefits.", zh: "它带来许多好处" }
+      ],
+      words: [
+        { word: "doubt", syllables: "doubt", tip: "b 不发音：d-o-u-b-t" },
+        { word: "benefits", syllables: "ben-e-fits", tip: "many 后加 s" }
+      ]
+    },
+    {
+      id: 4,
+      day: 2,
+      paragraph: 2,
+      tag: "正文 · 正面例子",
+      note: "考场只需把 [好处短语] 换成 3-6 个词的动宾短语",
+      english: "For example, it helps people [好处短语] and live a better life.",
+      practiceSentence: "For example, it helps people save time and live a better life.",
+      chinese: "例如，它帮助人们 [做某事] 并过上更好的生活。",
+      chunks: [
+        { en: "For example,", zh: "例如" },
+        { en: "it helps people save time", zh: "它帮人节省时间" },
+        { en: "and live a better life.", zh: "并过上更好的生活" }
+      ],
+      words: [
+        { word: "save", syllables: "save", tip: "节省" },
+        { word: "better", syllables: "bet-ter", tip: "更好的" }
+      ]
+    },
+    {
+      id: 5,
+      day: 2,
+      paragraph: 2,
+      tag: "正文 · 转折引出反面",
+      note: "与第 3 句对称：On the one hand -> On the other hand",
+      english: "On the other hand, some people hold the opposite view and worry about its bad effects.",
+      practiceSentence: "On the other hand, some people hold the opposite view and worry about its bad effects.",
+      chinese: "另一方面，有些人持相反观点并担心它的不良影响。",
+      chunks: [
+        { en: "On the other hand,", zh: "另一方面" },
+        { en: "some people hold the opposite view", zh: "有些人持相反观点" },
+        { en: "and worry about its bad effects.", zh: "并担心它的不良影响" }
+      ],
+      words: [
+        { word: "opposite", syllables: "op-po-site", tip: "双写 p，相反的" },
+        { word: "worry", syllables: "wor-ry", tip: "双写 r，担心" },
+        { word: "effects", syllables: "ef-fects", tip: "双写 f，影响" }
+      ]
+    },
+    {
+      id: 6,
+      day: 2,
+      paragraph: 2,
+      tag: "正文 · 反面例子",
+      note: "最保命的写法直接写 cause some problems",
+      english: "For example, it may [坏处短语] in our daily life.",
+      practiceSentence: "For example, it may cause some problems in our daily life.",
+      chinese: "例如，它可能会在日常生活中 [引发一些问题]。",
+      chunks: [
+        { en: "For example,", zh: "例如" },
+        { en: "it may cause some problems", zh: "它可能引发一些问题" },
+        { en: "in our daily life.", zh: "在我们的日常生活中" }
+      ],
+      words: [
+        { word: "cause", syllables: "cause", tip: "导致/引起" },
+        { word: "problems", syllables: "prob-lems", tip: "问题（复数）" }
+      ]
+    },
+    {
+      id: 7,
+      day: 3,
+      paragraph: 3,
+      tag: "第 3 段 · 措施总起",
+      note: "用 active 替代 proactive，deal with 替代 in response to",
+      english: "Therefore, we should take active measures to deal with this issue.",
+      practiceSentence: "Therefore, we should take active measures to deal with this issue.",
+      chinese: "因此，我们应该采取积极措施来应对这一问题。",
+      chunks: [
+        { en: "Therefore,", zh: "因此" },
+        { en: "we should take active measures", zh: "我们应采取积极措施" },
+        { en: "to deal with this issue.", zh: "来处理这个问题" }
+      ],
+      words: [
+        { word: "therefore", syllables: "there-fore", tip: "there + fore → 因此" },
+        { word: "active", syllables: "ac-tive", tip: "积极的" },
+        { word: "measures", syllables: "mea-sures", tip: "措施" },
+        { word: "issue", syllables: "is-sue", tip: "双写 s，问题" }
+      ]
+    },
+    {
+      id: 8,
+      day: 3,
+      paragraph: 3,
+      tag: "第 3 段 · 双边具体措施",
+      note: "一句话同时写完「官方定规则」+「个人明智使用」，不用背超长难句",
+      english: "[管理主体] should make clear rules, and we should also [个人行动].",
+      practiceSentence: "Schools and the government should make clear rules, and we should also use it wisely.",
+      chinese: "[学校/政府] 应当制定清晰的规则，我们也应当 [明智地使用它]。",
+      chunks: [
+        { en: "Schools and the government", zh: "学校和政府" },
+        { en: "should make clear rules,", zh: "应该制定清晰规则" },
+        { en: "and we should also use it wisely.", zh: "我们也应该明智地使用它" }
+      ],
+      words: [
+        { word: "government", syllables: "gov-ern-ment", tip: "govern + ment，中间有 n" },
+        { word: "rules", syllables: "rules", tip: "规则（复数）" },
+        { word: "wisely", syllables: "wise-ly", tip: "wise + ly → 明智地" }
+      ]
+    },
+    {
+      id: 9,
+      day: 4,
+      paragraph: 4,
+      tag: "第 4 段 · 万能收尾",
+      note: "用 wise and proper 替代 rational and dialectical，意思完全一致",
+      english: "In short, everything has two sides, so we should treat this issue in a wise and proper way.",
+      practiceSentence: "In short, everything has two sides, so we should treat this issue in a wise and proper way.",
+      chinese: "简而言之，凡事都有两面性，因此我们应当以明智且恰当的方式对待这一问题。",
+      chunks: [
+        { en: "In short,", zh: "简而言之" },
+        { en: "everything has two sides,", zh: "凡事都有两面性" },
+        { en: "so we should treat this issue", zh: "所以我们应对待此问题" },
+        { en: "in a wise and proper way.", zh: "以明智恰当的方式" }
+      ],
+      words: [
+        { word: "short", syllables: "short", tip: "In short = 简而言之" },
+        { word: "treat", syllables: "treat", tip: "对待" },
+        { word: "proper", syllables: "prop-er", tip: "恰当的" }
+      ]
+    }
+  ];
+
+  const simpleChain = [
+    {
+      paragraph: 1,
+      title: "第 1 段（开头 2 句：引出主题 + 思考利弊）",
+      items: [
+        { id: 1, zh: "随着社会快速发展，[主题] 变得越来越重要" },
+        { id: 2, zh: "我们很自然地会思考它的优点和缺点" }
+      ]
+    },
+    {
+      paragraph: 2,
+      title: "第 2 段（中间 4 句：好处 + 例子 / 坏处 + 例子）",
+      items: [
+        { id: 3, zh: "一方面，毫无疑问它带来很多好处" },
+        { id: 4, zh: "例如，它帮助人们 [好处] 并过上更好的生活" },
+        { id: 5, zh: "另一方面，有些人持相反观点并担心它的不良影响" },
+        { id: 6, zh: "例如，它可能在日常生活中 [坏处]" }
+      ]
+    },
+    {
+      paragraph: 3,
+      title: "第 3 段（措施 2 句：积极应对 + 官方与个人）",
+      items: [
+        { id: 7, zh: "因此，我们应采取积极措施处理这个问题" },
+        { id: 8, zh: "[管理主体] 应制定清晰规则，我们也应 [个人行动]" }
+      ]
+    },
+    {
+      paragraph: 4,
+      title: "第 4 段（结尾 1 句：两面性 + 明智对待）",
+      items: [
+        { id: 9, zh: "简而言之，凡事都有两面性，我们应以明智恰当的方式对待它" }
+      ]
+    }
+  ];
+
+  window.TEMPLATE_MODES = {
+    simple: {
+      id: "simple",
+      label: "⚡ 保命极简版 (9句)",
+      shortDesc: "9 句 · 约 150 词 · 全是熟词 · 下周考试首选",
+      days: simpleDays,
+      sentences: simpleSentences,
+      day5Chain: simpleChain,
+      totalSentences: simpleSentences.length
+    },
+    standard: {
+      id: "standard",
+      label: "📘 原版高阶版 (14句)",
+      shortDesc: "14 句 · 约 230 词 · 高阶词汇多",
+      days: std.days.slice(0, 4),
+      sentences: std.sentences,
+      day5Chain: std.day5Chain,
+      totalSentences: std.sentences.length
+    }
+  };
+
+  window.APPLY_DATA = {
+    stepsGuide: [
+      { step: "第 1 步（10秒）", title: "抄题目主题词", desc: "直接把题目里的动名词/名词词组抄进第 1 句（如 using AI tools）" },
+      { step: "第 2 步（30秒）", title: "填 1 个好处 + 1 个坏处", desc: "用最简单的动词短语：save time / learn efficiently / waste time / cause problems" },
+      { step: "第 3 步（套死）", title: "措施和结尾几乎不用改", desc: "管理主体填 Schools / The government，个人行动填 use it wisely 即可通杀" }
+    ],
+    topics: [
+      {
+        id: "ai",
+        category: "科技/学习",
+        title: "真题 1：AI 辅助学习",
+        prompt: "Should college students use AI tools to assist their study?",
+        examTip: "题目问“大学生是否该用 AI 工具辅助学习”，直接把 using AI tools to assist study 当主题即可。",
+        slots: {
+          topic: "using AI tools to assist study",
+          benefit: "save time and learn more efficiently",
+          problem: "weaken independent thinking and cause study laziness",
+          authority: "Schools and teachers",
+          action: "use AI tools wisely",
+          stdObject: "AI technology",
+          stdClosing: "learn knowledge and solve problems"
+        },
+        options: {
+          topic: [
+            { text: "using AI tools to assist study", zh: "使用AI辅助学习" },
+            { text: "using AI in college learning", zh: "在大学学习中使用AI" }
+          ],
+          benefit: [
+            { text: "save time and learn more efficiently", zh: "省时并更高效学习" },
+            { text: "solve study problems quickly", zh: "快速解决学习问题" }
+          ],
+          problem: [
+            { text: "weaken independent thinking and cause study laziness", zh: "削弱独立思考并导致懒惰" },
+            { text: "make students rely too much on technology", zh: "让学生过度依赖科技" }
+          ],
+          authority: [
+            { text: "Schools and teachers", zh: "学校和老师" },
+            { text: "The school authorities", zh: "学校相关部门" }
+          ],
+          action: [
+            { text: "use AI tools wisely", zh: "明智使用AI工具" },
+            { text: "think independently first", zh: "先独立思考" }
+          ]
+        }
+      },
+      {
+        id: "takeout",
+        category: "校园生活",
+        title: "真题 2：校园外卖",
+        prompt: "Should food delivery be allowed on campus?",
+        examTip: "校园热点题！主题填 ordering food delivery on campus，好处写省时方便，坏处写塑料垃圾和交通。",
+        slots: {
+          topic: "ordering food delivery on campus",
+          benefit: "save time and enjoy more food choices",
+          problem: "produce plastic waste and cause traffic problems on campus",
+          authority: "The school authorities",
+          action: "reduce plastic waste and eat healthily",
+          stdObject: "food delivery services",
+          stdClosing: "help others and face the future"
+        },
+        options: {
+          topic: [
+            { text: "ordering food delivery on campus", zh: "校园点外卖" },
+            { text: "allowing food delivery on campus", zh: "允许外卖进校园" }
+          ],
+          benefit: [
+            { text: "save time and enjoy more food choices", zh: "省时并有更多食物选择" },
+            { text: "make daily life much more convenient", zh: "让日常生活更便利" }
+          ],
+          problem: [
+            { text: "produce plastic waste and cause traffic problems on campus", zh: "产生塑料垃圾并影响校园交通" },
+            { text: "bring health and safety risks", zh: "带来健康和安全隐患" }
+          ],
+          authority: [
+            { text: "The school authorities", zh: "学校相关部门" },
+            { text: "Schools and companies", zh: "学校和外卖平台" }
+          ],
+          action: [
+            { text: "reduce plastic waste and eat healthily", zh: "减少塑料垃圾并健康饮食" },
+            { text: "follow campus safety rules", zh: "遵守校园安全规定" }
+          ]
+        }
+      },
+      {
+        id: "shortvideo",
+        category: "网络现象",
+        title: "真题 3：短视频热潮",
+        prompt: "How do short videos affect college students?",
+        examTip: "社会/网络现象万能题！好处写放松和学技能，坏处写浪费时间和影响专注力。",
+        slots: {
+          topic: "watching short videos",
+          benefit: "relax after class and learn useful skills",
+          problem: "waste a lot of time and hurt students' focus",
+          authority: "Parents and platforms",
+          action: "control our screen time",
+          stdObject: "short video platforms",
+          stdClosing: "learn knowledge and understand Chinese and Western culture"
+        },
+        options: {
+          topic: [
+            { text: "watching short videos", zh: "看短视频" },
+            { text: "the popularity of short videos", zh: "短视频的普及" }
+          ],
+          benefit: [
+            { text: "relax after class and learn useful skills", zh: "课后放松并学到有用技能" },
+            { text: "get new information quickly", zh: "快速获取新信息" }
+          ],
+          problem: [
+            { text: "waste a lot of time and hurt students' focus", zh: "浪费大量时间并伤害专注力" },
+            { text: "cause eye strain and poor sleep", zh: "导致用眼疲劳和睡眠变差" }
+          ],
+          authority: [
+            { text: "Parents and platforms", zh: "家长和平台" },
+            { text: "The government and platforms", zh: "政府和平台" }
+          ],
+          action: [
+            { text: "control our screen time", zh: "控制刷手机时间" },
+            { text: "choose meaningful content", zh: "选择有意义的内容" }
+          ]
+        }
+      },
+      {
+        id: "parttime",
+        category: "成长就业",
+        title: "真题 4：大学生兼职",
+        prompt: "Should college students take part-time jobs?",
+        examTip: "成长类老牌真题！好处写赚零花钱和积累经验，坏处写影响学业休息。",
+        slots: {
+          topic: "taking part-time jobs in college",
+          benefit: "gain social experience and earn pocket money",
+          problem: "take up study time and make students tired",
+          authority: "Schools and employers",
+          action: "balance study and work properly",
+          stdObject: "part-time work experience",
+          stdClosing: "handle interpersonal relationships and face the future"
+        },
+        options: {
+          topic: [
+            { text: "taking part-time jobs in college", zh: "大学期间做兼职" },
+            { text: "college students working part-time", zh: "大学生兼职" }
+          ],
+          benefit: [
+            { text: "gain social experience and earn pocket money", zh: "获得社会经验并赚取零花钱" },
+            { text: "improve communication skills", zh: "提升沟通能力" }
+          ],
+          problem: [
+            { text: "take up study time and make students tired", zh: "占用学习时间并让人疲惫" },
+            { text: "affect academic performance", zh: "影响学习成绩" }
+          ],
+          authority: [
+            { text: "Schools and employers", zh: "学校和用人单位" },
+            { text: "Universities and the government", zh: "高校和政府" }
+          ],
+          action: [
+            { text: "balance study and work properly", zh: "合理平衡学习与工作" },
+            { text: "choose safe and suitable jobs", zh: "选择安全合适的兼职" }
+          ]
+        }
+      },
+      {
+        id: "online",
+        category: "教育方式",
+        title: "真题 5：在线学习",
+        prompt: "Is online learning better than traditional classroom learning?",
+        examTip: "线上/线下对比题，直接套“online learning”即可，不用写复杂比较级。",
+        slots: {
+          topic: "online learning",
+          benefit: "study anytime and anywhere at low cost",
+          problem: "lack face-to-face interaction and self-discipline",
+          authority: "Schools and teachers",
+          action: "combine online courses with classroom study",
+          stdObject: "online education",
+          stdClosing: "learn knowledge and solve problems"
+        },
+        options: {
+          topic: [
+            { text: "online learning", zh: "在线学习" },
+            { text: "taking online courses", zh: "上网课" }
+          ],
+          benefit: [
+            { text: "study anytime and anywhere at low cost", zh: "随时随地低成本学习" },
+            { text: "review lessons repeatedly", zh: "反复回看课程" }
+          ],
+          problem: [
+            { text: "lack face-to-face interaction and self-discipline", zh: "缺乏面对面互动和自律" },
+            { text: "easily get distracted by phones", zh: "容易被手机分散注意力" }
+          ],
+          authority: [
+            { text: "Schools and teachers", zh: "学校和老师" },
+            { text: "Schools and platforms", zh: "学校和网课平台" }
+          ],
+          action: [
+            { text: "combine online courses with classroom study", zh: "把网课和线下课堂结合" },
+            { text: "stay focused during online classes", zh: "上网课时保持专注" }
+          ]
+        }
+      },
+      {
+        id: "green",
+        category: "环保/习惯",
+        title: "真题 6：绿色出行",
+        prompt: "What can we do to promote green travel in daily life?",
+        examTip: "遇到“如何推广某件好事”的提建议类题目，依然可以写“做某事省钱健康（好处）+ 偶尔不便（小弊端）+ 怎么推广（措施）”。",
+        slots: {
+          topic: "choosing green travel",
+          benefit: "protect the environment and keep healthy",
+          problem: "take more time when the weather is bad",
+          authority: "The government",
+          action: "walk or ride bikes for short trips",
+          stdObject: "green lifestyles",
+          stdClosing: "help others and face the future"
+        },
+        options: {
+          topic: [
+            { text: "choosing green travel", zh: "选择绿色出行" },
+            { text: "promoting green transportation", zh: "推广绿色交通" }
+          ],
+          benefit: [
+            { text: "protect the environment and keep healthy", zh: "保护环境并保持健康" },
+            { text: "save money and reduce air pollution", zh: "省钱并减少空气污染" }
+          ],
+          problem: [
+            { text: "take more time when the weather is bad", zh: "恶劣天气时更耗时" },
+            { text: "feel inconvenient for long trips", zh: "长途出行不太方便" }
+          ],
+          authority: [
+            { text: "The government", zh: "政府" },
+            { text: "Local authorities", zh: "地方有关部门" }
+          ],
+          action: [
+            { text: "walk or ride bikes for short trips", zh: "短途步行或骑车" },
+            { text: "take public transport more often", zh: "多乘公共交通" }
+          ]
+        }
+      }
+    ],
+    phraseBank: [
+      {
+        slot: "benefit",
+        label: "万能好处（直接复制套用）",
+        items: [
+          { text: "save time and improve efficiency", zh: "省时提效" },
+          { text: "broaden their horizons and learn new skills", zh: "开阔眼界学技能" },
+          { text: "reduce stress and enjoy daily life", zh: "减压享受生活" },
+          { text: "communicate with others more easily", zh: "更容易与人交流" }
+        ]
+      },
+      {
+        slot: "problem",
+        label: "万能坏处（考场想不出就写这几个）",
+        items: [
+          { text: "cause some problems in our daily life", zh: "引发日常问题（最稳）" },
+          { text: "waste valuable time and energy", zh: "浪费宝贵时间精力" },
+          { text: "reduce face-to-face communication", zh: "减少面对面交流" },
+          { text: "bring extra stress to students", zh: "给学生带来额外压力" }
+        ]
+      },
+      {
+        slot: "authority",
+        label: "万能管理主体",
+        items: [
+          { text: "Schools and the government", zh: "学校和政府（最稳）" },
+          { text: "The school authorities", zh: "学校相关部门" },
+          { text: "Parents and teachers", zh: "家长和老师" },
+          { text: "The government", zh: "政府" }
+        ]
+      },
+      {
+        slot: "action",
+        label: "万能个人行动",
+        items: [
+          { text: "use it wisely", zh: "明智使用它（最稳）" },
+          { text: "make a reasonable plan", zh: "制定合理计划" },
+          { text: "stay rational and self-disciplined", zh: "保持理性与自律" },
+          { text: "take part in it actively", zh: "积极参与其中" }
+        ]
+      }
+    ]
+  };
+})();
