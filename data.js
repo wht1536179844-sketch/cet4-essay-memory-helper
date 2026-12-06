@@ -661,9 +661,9 @@ window.ESSAY_DATA = {
       paragraph: 2,
       tag: "正文 · 正面例子",
       note: "考场只需把 [好处短语] 换成 3-6 个词的动宾短语",
-      english: "For example, it helps people [好处短语] and live a better life.",
+      english: "For example, it helps people [save time] and live a better life.",
       practiceSentence: "For example, it helps people save time and live a better life.",
-      chinese: "例如，它帮助人们 [做某事] 并过上更好的生活。",
+      chinese: "例如，它帮助人们 [节省时间] 并过上更好的生活。",
       chunks: [
         { en: "For example,", zh: "例如" },
         { en: "it helps people save time", zh: "它帮人节省时间" },
@@ -700,7 +700,7 @@ window.ESSAY_DATA = {
       paragraph: 2,
       tag: "正文 · 反面例子",
       note: "最保命的写法直接写 cause some problems",
-      english: "For example, it may [坏处短语] in our daily life.",
+      english: "For example, it may [cause some problems] in our daily life.",
       practiceSentence: "For example, it may cause some problems in our daily life.",
       chinese: "例如，它可能会在日常生活中 [引发一些问题]。",
       chunks: [
@@ -740,7 +740,7 @@ window.ESSAY_DATA = {
       paragraph: 3,
       tag: "第 3 段 · 双边具体措施",
       note: "一句话同时写完「官方定规则」+「个人明智使用」，不用背超长难句",
-      english: "[管理主体] should make clear rules, and we should also [个人行动].",
+      english: "[Schools and the government] should make clear rules, and we should also [use it wisely].",
       practiceSentence: "Schools and the government should make clear rules, and we should also use it wisely.",
       chinese: "[学校/政府] 应当制定清晰的规则，我们也应当 [明智地使用它]。",
       chunks: [
