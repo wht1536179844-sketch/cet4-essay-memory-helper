@@ -599,19 +599,20 @@ window.ESSAY_DATA = {
       day: 1,
       paragraph: 1,
       tag: "开头第1句 · 引出主题",
-      note: "用 more and more 替代 increasingly，零拼写压力",
-      english: "With the rapid development of society, [主题名词 / 动名词短语] has become more and more important.",
-      practiceSentence: "With the rapid development of society, this issue has become more and more important.",
+      note: "句首 With 务必大写；increasingly = in + creas(e)去e + ing + ly",
+      english: "With the rapid development of society, [主题名词 / 动名词短语] has become increasingly important.",
+      practiceSentence: "With the rapid development of society, this issue has become increasingly important.",
       chinese: "随着社会的快速发展，[主题] 变得越来越重要。",
       chunks: [
         { en: "With the rapid development of society,", zh: "随着社会快速发展" },
         { en: "this issue", zh: "[主题]" },
-        { en: "has become more and more important.", zh: "变得越来越重要" }
+        { en: "has become increasingly important.", zh: "变得越来越重要" }
       ],
       words: [
         { word: "rapid", syllables: "ra-pid", tip: "快速的" },
         { word: "development", syllables: "de-vel-op-ment", tip: "develop + ment" },
         { word: "society", syllables: "so-ci-e-ty", tip: "中间是 ie" },
+        { word: "increasingly", syllables: "in-creas-ing-ly", tip: "in + creas(e)去e + ing + ly" },
         { word: "important", syllables: "im-por-tant", tip: "重要" }
       ]
     },

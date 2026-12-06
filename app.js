@@ -1236,7 +1236,7 @@
         [
           { t: "With the rapid development of society, " },
           { t: t, blank: true },
-          { t: " has become more and more important. It is natural for us to think about its advantages and disadvantages." }
+          { t: " has become increasingly important. It is natural for us to think about its advantages and disadvantages." }
         ],
         [
           { t: "On the one hand, there is no doubt that it brings many benefits. For example, it helps people " },
