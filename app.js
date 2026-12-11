@@ -1253,7 +1253,7 @@
           { t: "." }
         ],
         [
-          { t: "In short, everything has two sides, so we should treat this issue in a wise and proper way." }
+          { t: "In short, we should make good use of its advantages and avoid its disadvantages." }
         ]
       ];
     }

@@ -584,7 +584,7 @@ window.ESSAY_DATA = {
       dayNum: 4,
       title: "Day 4｜只需背这 1 句（万能结尾收官）",
       duration: "今日任务：1 句 + 全篇串联 · 约 10 分钟",
-      reviewTip: "最后 1 句收尾，去掉了难拼的 dialectical，换成 wise and proper。背完直接点上方「🔥 全篇速背」刷一遍！",
+      reviewTip: "最后 1 句收尾，直接复用第 2 句背过的 advantages 和 disadvantages，扬长避短好背又加分。背完直接点上方「🔥 全篇速背」刷一遍！",
       sentenceIds: [9],
       checklist: [
         "① 第 1–9 句从头到尾盲背 2 遍",
@@ -759,20 +759,21 @@ window.ESSAY_DATA = {
       day: 4,
       paragraph: 4,
       tag: "第 4 段 · 万能收尾",
-      note: "用 wise and proper 替代 rational and dialectical，意思完全一致",
-      english: "In short, everything has two sides, so we should treat this issue in a wise and proper way.",
-      practiceSentence: "In short, everything has two sides, so we should treat this issue in a wise and proper way.",
-      chinese: "简而言之，凡事都有两面性，因此我们应当以明智且恰当的方式对待这一问题。",
+      note: "复用第 2 句的 advantages 和 disadvantages，好背又显扬长避短",
+      english: "In short, we should make good use of its advantages and avoid its disadvantages.",
+      practiceSentence: "In short, we should make good use of its advantages and avoid its disadvantages.",
+      chinese: "简而言之，我们应该好好利用它的优点，避免它的缺点。",
       chunks: [
         { en: "In short,", zh: "简而言之" },
-        { en: "everything has two sides,", zh: "凡事都有两面性" },
-        { en: "so we should treat this issue", zh: "所以我们应对待此问题" },
-        { en: "in a wise and proper way.", zh: "以明智恰当的方式" }
+        { en: "we should make good use of", zh: "我们应该好好利用" },
+        { en: "its advantages", zh: "它的优点" },
+        { en: "and avoid its disadvantages.", zh: "并避免它的缺点" }
       ],
       words: [
         { word: "short", syllables: "short", tip: "In short = 简而言之" },
-        { word: "treat", syllables: "treat", tip: "对待" },
-        { word: "proper", syllables: "prop-er", tip: "恰当的" }
+        { word: "advantages", syllables: "ad-van-ta-ges", tip: "优点（第2句已背）" },
+        { word: "avoid", syllables: "a-void", tip: "避免（a + void 空 → 避开）" },
+        { word: "disadvantages", syllables: "dis-ad-van-ta-ges", tip: "dis + advantages = 缺点" }
       ]
     }
   ];
@@ -806,9 +807,9 @@ window.ESSAY_DATA = {
     },
     {
       paragraph: 4,
-      title: "第 4 段（结尾 1 句：两面性 + 明智对待）",
+      title: "第 4 段（结尾 1 句：扬长避短收尾）",
       items: [
-        { id: 9, zh: "简而言之，凡事都有两面性，我们应以明智恰当的方式对待它" }
+        { id: 9, zh: "简而言之，我们应该好好利用它的优点，避免它的缺点" }
       ]
     }
   ];

@@ -2371,7 +2371,7 @@
       zh: "adj. 短的（In short 简而言之）",
       homophone: "熟词：shorts 是短裤，In short = 用最短的话说 = 【简而言之】。",
       breakdown: "sh + ort，结尾常用短语：In short, ...",
-      trap: "结尾加逗号：In short, everything has two sides.",
+      trap: "结尾加逗号：In short, we should make good use of its advantages...",
       backup: "all in all"
     },
     "live": {
@@ -2383,6 +2383,16 @@
       breakdown: "l-i-v-e，和 life（名词）分清：live a ... life。",
       trap: "动词用 live，后面的名词用 life，别写反。",
       backup: "have / enjoy"
+    },
+    "avoid": {
+      word: "avoid",
+      phonetic: "/əˈvɔɪd/",
+      syllables: "a · void",
+      zh: "v. 避免，避开",
+      homophone: "谐音「阿伟德」/「我喂的」：躲开空坑 → 【避免】。",
+      breakdown: "a + void（空、无效）→ 远远绕开空地 = 避免。",
+      trap: "后面直接接名词或动名词（avoid its disadvantages），不加 to。",
+      backup: "prevent / reduce"
     }
   });
 
