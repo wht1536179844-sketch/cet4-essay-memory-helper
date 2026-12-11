@@ -29,9 +29,10 @@
     hideBlanks: false,
     speedMaskMode: "show", // "show" | "first" | "hide"
     speedRevealed: {},
-    applyTopicId: "ai",
+    applyTopicId: "cet2026_06_1",
     applyInputs: {},
     applyHideBlanks: false,
+    applyHandwriting: true,
     dictateMode: "sentence", // "sentence" | "full"
     dictateOnlyMissed: false,
     dictateRoundsByMode: { simple: 0, standard: 0 }
@@ -1738,6 +1739,9 @@
             <span class="word-count-badge ${preview.badgeClass}" id="applyWordCountBadge">${preview.badgeMsg}</span>
           </div>
           <div class="step-action-row" style="margin-top:0;">
+            <button type="button" class="btn btn-indigo btn-sm" id="toggleHandwritingBtn">
+              ${state.applyHandwriting !== false ? "🖨️ 切回印刷体" : "✍️ 手写答题卡"}
+            </button>
             <button type="button" class="btn btn-amber btn-sm" id="toggleApplyBlanksBtn">
               ${state.applyHideBlanks ? "👀 显示蓝字" : "🙈 隐藏蓝字自测"}
             </button>
@@ -1746,7 +1750,8 @@
             <button type="button" class="btn btn-soft btn-sm" id="resetApplyTopicBtn">↺ 恢复默认</button>
           </div>
         </div>
-        <div class="essay-body apply-essay-box" id="applyEssayOutput">
+        ${state.applyHandwriting !== false ? `<div class="handwriting-header">✍️ 四级答题卡手写范文示范（首行缩进 4 格 · 工整不连笔 · 蓝字为替换处）</div>` : ""}
+        <div class="essay-body apply-essay-box ${state.applyHandwriting !== false ? "handwriting-sheet" : ""}" id="applyEssayOutput">
           ${preview.html}
         </div>
       </section>
@@ -1805,6 +1810,12 @@
         saveState();
         refreshApplyPreviewOnly();
       });
+    });
+
+    document.getElementById("toggleHandwritingBtn")?.addEventListener("click", () => {
+      state.applyHandwriting = !(state.applyHandwriting !== false);
+      saveState();
+      render();
     });
 
     document.getElementById("toggleApplyBlanksBtn")?.addEventListener("click", () => {

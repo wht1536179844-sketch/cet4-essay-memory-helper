@@ -1822,3 +1822,53 @@ html, body {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ================= ✍️ 仿真四级答题卡手写范文 ================= */
+.handwriting-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #B45309;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  padding: 6px 14px;
+}
+
+.apply-essay-box.handwriting-sheet {
+  font-family: "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  font-size: 19px;
+  line-height: 34px;
+  color: #1E293B;
+  background-color: #FFFEFA;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 33px,
+    #CBD5E1 33px,
+    #CBD5E1 34px
+  );
+  background-position: 0 12px;
+  border: 1px solid #CBD5E1;
+  border-left: 3px solid #FCA5A5;
+  border-radius: 0 0 10px 10px;
+  padding: 12px 18px 18px 24px;
+  letter-spacing: 0.2px;
+}
+
+.apply-essay-box.handwriting-sheet p {
+  margin: 0 0 34px 0;
+  text-indent: 2em;
+}
+
+.apply-essay-box.handwriting-sheet p:last-child {
+  margin-bottom: 0;
+}
+
+.apply-essay-box.handwriting-sheet .essay-blank {
+  color: #1D4ED8;
+  background: rgba(219, 234, 254, 0.55);
+  border-bottom: 2px solid #60A5FA;
+  border-radius: 4px;
+  padding: 0 3px;
+}

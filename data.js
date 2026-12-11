@@ -843,6 +843,235 @@ window.ESSAY_DATA = {
     ],
     topics: [
       {
+        id: "cet2026_06_1",
+        category: "2026年6月真题",
+        title: "2026.06 卷一：强制科研",
+        prompt: "Suppose it is proposed that university students should be required to participate in at least one research project. You are now to write a response by stating what you think of the proposal in terms of its necessity and practicality.",
+        examTip: "【无 on 路标】直接抄第 1 句句号前最后 2 个词：a research project（或 research projects），其余 8 句一字不改！",
+        slots: {
+          topic: "a research project",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "doing research projects",
+          stdClosing: "learn knowledge and solve problems"
+        },
+        options: {
+          topic: [
+            { text: "a research project", zh: "句尾保底照抄（最省事）" },
+            { text: "research projects", zh: "科研项目（复数）" },
+            { text: "university students doing research", zh: "大学生做科研" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "learn new skills", zh: "进阶贴题：学新技能" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "bring too much pressure", zh: "进阶贴题：带来太大压力" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "Universities", zh: "进阶贴题：大学" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "choose it freely", zh: "进阶贴题：自由选择" }
+          ]
+        }
+      },
+      {
+        id: "cet2026_06_2",
+        category: "2026年6月真题",
+        title: "2026.06 卷二：校园机器人",
+        prompt: "Suppose the university newspaper is inviting submissions from the students for its coming edition on future applications of robots on campus. You are now to write an essay for submission.",
+        examTip: "【有 on 路标】找到 on，直接把 on 后面到句号整串原样抄进第 1 句：future applications of robots on campus，其余 8 句一字不改！",
+        slots: {
+          topic: "future applications of robots on campus",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "robots on campus",
+          stdClosing: "solve problems and face the future"
+        },
+        options: {
+          topic: [
+            { text: "future applications of robots on campus", zh: "on 后面整串照抄（最稳）" },
+            { text: "robots on campus", zh: "校园机器人（极简）" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "save a lot of time", zh: "节省很多时间" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "make students lazy", zh: "让学生变懒" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "Schools", zh: "学校" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "use them wisely", zh: "明智使用它们" }
+          ]
+        }
+      },
+      {
+        id: "cet2026_06_3",
+        category: "2026年6月真题",
+        title: "2026.06 卷三：校园生活便利",
+        prompt: "Suppose you are invited to put forward a proposal to the university on how to make students' campus life easier, you are now to write an essay to make your proposal.",
+        examTip: "【有 on 路标】找到 on，直接把 on 后面到逗号整串原样抄进第 1 句：how to make students' campus life easier，其余 8 句一字不改！",
+        slots: {
+          topic: "how to make students' campus life easier",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "making campus life easier",
+          stdClosing: "help others and face the future"
+        },
+        options: {
+          topic: [
+            { text: "how to make students' campus life easier", zh: "on 后面整串照抄（最稳）" },
+            { text: "campus life", zh: "校园生活（极简）" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "save time and study better", zh: "省时且学得更好" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "cost too much money", zh: "花费太多钱" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "Universities", zh: "大学" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "give useful advice", zh: "提出有用建议" }
+          ]
+        }
+      },
+      {
+        id: "cet2025_12_1",
+        category: "2025年12月真题",
+        title: "2025.12 卷一：学生会工作",
+        prompt: "Suppose the student union of your university is collecting opinions on improving its work for the coming year. You are now to write a response by suggesting how it can better enrich student life.",
+        examTip: "【有 on 路标】找到 on，直接把 on 后面到句号整串原样抄进第 1 句：improving its work for the coming year，其余 8 句一字不改！",
+        slots: {
+          topic: "improving its work for the coming year",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "improving student union work",
+          stdClosing: "help others and handle interpersonal relationships"
+        },
+        options: {
+          topic: [
+            { text: "improving its work for the coming year", zh: "on 后面整串照抄（最稳）" },
+            { text: "student life", zh: "学生生活（极简）" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "enrich campus life", zh: "丰富校园生活" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "waste time and money", zh: "浪费时间和金钱" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "The student union", zh: "学生会" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "take part in activities", zh: "积极参与活动" }
+          ]
+        }
+      },
+      {
+        id: "cet2025_12_2",
+        category: "2025年12月真题",
+        title: "2025.12 卷二：必修学术写作",
+        prompt: "Suppose it is proposed that all university students should be required to learn academic writing. You are now to write a response by stating what you think of the proposal.",
+        examTip: "【无 on 路标】直接抄第 1 句句号前最后 2 个词：academic writing，其余 8 句一字不改！",
+        slots: {
+          topic: "academic writing",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "academic writing",
+          stdClosing: "learn knowledge and solve problems"
+        },
+        options: {
+          topic: [
+            { text: "academic writing", zh: "句尾保底照抄（最稳）" },
+            { text: "learning academic writing", zh: "学习学术写作" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "write better papers", zh: "写出更好的论文" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "bring too much stress", zh: "带来太大压力" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "Universities and teachers", zh: "大学和老师" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "practice writing often", zh: "经常练习写作" }
+          ]
+        }
+      },
+      {
+        id: "cet2025_12_3",
+        category: "2025年12月真题",
+        title: "2025.12 卷三：校园资源利用",
+        prompt: "Suppose your university is organizing a forum on how students can make the best use of on-campus resources for academic development. You are now to write an essay to express your view.",
+        examTip: "【有 on 路标】找到 forum 后面的独立 on（不是行尾的 on-campus），把 on 后面到句号整串原样抄进第 1 句，其余 8 句一字不改！",
+        slots: {
+          topic: "how students can make the best use of on-campus resources for academic development",
+          benefit: "save time",
+          problem: "cause some problems",
+          authority: "Schools and the government",
+          action: "use it wisely",
+          stdObject: "on-campus resources",
+          stdClosing: "learn knowledge and face the future"
+        },
+        options: {
+          topic: [
+            { text: "how students can make the best use of on-campus resources for academic development", zh: "on 后面整串照抄（最稳）" },
+            { text: "on-campus resources", zh: "校园资源（极简）" }
+          ],
+          benefit: [
+            { text: "save time", zh: "万能保底（一字不改）" },
+            { text: "study more effectively", zh: "更高效地学习" }
+          ],
+          problem: [
+            { text: "cause some problems", zh: "万能保底（一字不改）" },
+            { text: "waste public resources", zh: "浪费公共资源" }
+          ],
+          authority: [
+            { text: "Schools and the government", zh: "万能保底（一字不改）" },
+            { text: "Universities", zh: "大学" }
+          ],
+          action: [
+            { text: "use it wisely", zh: "万能保底（一字不改）" },
+            { text: "make good use of them", zh: "好好利用它们" }
+          ]
+        }
+      },
+      {
         id: "ai",
         category: "科技/学习",
         title: "真题 1：AI 辅助学习",
