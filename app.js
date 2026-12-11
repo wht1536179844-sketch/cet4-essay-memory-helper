@@ -31,7 +31,10 @@
     speedRevealed: {},
     applyTopicId: "ai",
     applyInputs: {},
-    applyHideBlanks: false
+    applyHideBlanks: false,
+    dictateMode: "sentence", // "sentence" | "full"
+    dictateOnlyMissed: false,
+    dictateRoundsByMode: { simple: 0, standard: 0 }
   };
 
   let state = loadState();
@@ -51,6 +54,30 @@
   let rescueWordInput = {};
   let rescueWordFeedback = {};
   let wordModalState = { open: false, data: null, masked: false, spellInput: "", feedback: null };
+  let dictateSessionByMode = {
+    simple: { inputs: {}, results: {}, hints: {}, answers: {}, fullInput: "", fullResult: null, fullHint: false, fullAnswer: false, roundCounted: false },
+    standard: { inputs: {}, results: {}, hints: {}, answers: {}, fullInput: "", fullResult: null, fullHint: false, fullAnswer: false, roundCounted: false }
+  };
+
+  function getDictateSession() {
+    const k = getActiveModeKey();
+    if (!dictateSessionByMode[k]) {
+      dictateSessionByMode[k] = { inputs: {}, results: {}, hints: {}, answers: {}, fullInput: "", fullResult: null, fullHint: false, fullAnswer: false, roundCounted: false };
+    }
+    return dictateSessionByMode[k];
+  }
+
+  function getDictateRounds() {
+    if (!state.dictateRoundsByMode) state.dictateRoundsByMode = { simple: 0, standard: 0 };
+    const k = getActiveModeKey();
+    return Number(state.dictateRoundsByMode[k] || 0);
+  }
+
+  function incrementDictateRounds() {
+    if (!state.dictateRoundsByMode) state.dictateRoundsByMode = { simple: 0, standard: 0 };
+    const k = getActiveModeKey();
+    state.dictateRoundsByMode[k] = Number(state.dictateRoundsByMode[k] || 0) + 1;
+  }
 
   function lookupWord(rawWord) {
     if (typeof window.lookupWordMemory === "function") {
@@ -447,6 +474,12 @@
     updateHeaderStats();
     const main = document.getElementById("mainContent");
     if (!main) return;
+
+    if (state.view === "dictate") {
+      main.innerHTML = renderDictateView();
+      bindDictateEvents();
+      return;
+    }
 
     if (state.view === "speed") {
       main.innerHTML = renderSpeedView();
@@ -1202,6 +1235,308 @@
     document.getElementById("clearDay5FullBtn")?.addEventListener("click", () => {
       day5FullInput = "";
       day5FullResult = null;
+      render();
+    });
+  }
+
+  // ================= ✍️ 中文默写视图 =================
+  function countWordsSimple(text) {
+    const m = String(text || "").trim().match(/[A-Za-z0-9'-]+/g);
+    return m ? m.length : 0;
+  }
+
+  function checkRoundAndSyncMastered(sentences, sess) {
+    const masteredList = getModeMastered();
+    sentences.forEach((s) => {
+      const res = sess.results[s.id];
+      if (res && res.accuracy >= 90 && !masteredList.includes(s.id)) {
+        masteredList.push(s.id);
+      }
+    });
+    const allPassed = sentences.length > 0 && sentences.every((s) => (sess.results[s.id]?.accuracy || 0) >= 90);
+    if (allPassed && !sess.roundCounted) {
+      incrementDictateRounds();
+      sess.roundCounted = true;
+    }
+  }
+
+  function renderDictateView() {
+    const modeData = getActiveModeData();
+    const modeKey = getActiveModeKey();
+    const sentences = modeData.sentences.map((s) => getEffectiveSentence(s));
+    const sess = getDictateSession();
+    const dMode = state.dictateMode === "full" ? "full" : "sentence";
+    const passedCount = sentences.filter((s) => (sess.results[s.id]?.accuracy || 0) >= 90).length;
+    const rounds = getDictateRounds();
+
+    let bodyHtml = "";
+    if (dMode === "sentence") {
+      const onlyMissed = Boolean(state.dictateOnlyMissed);
+      const visibleParaBlocks = modeData.day5Chain.map((p) => {
+        const items = p.items.filter((item) => {
+          if (!onlyMissed) return true;
+          return (sess.results[item.id]?.accuracy || 0) < 90;
+        });
+        if (items.length === 0) return "";
+        const itemsHtml = items.map((item) => {
+          const s = getEffectiveSentence(getSentenceById(item.id));
+          if (!s) return "";
+          const res = sess.results[s.id];
+          const passed = res && res.accuracy >= 90;
+          const badgeHtml = res
+            ? `<span class="dictate-status-badge ${passed ? "passed" : "retry"}">${passed ? `✅ 已过关 ${res.accuracy}%` : `差一点 ${res.accuracy}%`}</span>`
+            : `<span class="dictate-status-badge pending">待默写</span>`;
+          const val = sess.inputs[s.id] || "";
+          const showHint = Boolean(sess.hints[s.id]);
+          const showAnswer = Boolean(sess.answers[s.id]);
+          return `
+            <div class="dictate-item ${passed ? "passed" : ""}">
+              <div class="dictate-item-head">
+                <span class="dictate-num">第 ${s.id} 句</span>
+                ${badgeHtml}
+              </div>
+              <div class="dictate-zh">${escapeHtml(s.chinese)}</div>
+              ${showHint ? `<div class="hint-box" style="margin-bottom:8px;">${escapeHtml(buildFirstLetterHint(s.practiceSentence))}</div>` : ""}
+              ${showAnswer ? `<div class="dictate-answer-box">${renderClickableWords(s.practiceSentence)}</div>` : ""}
+              <textarea class="textarea-input dictate-textarea" data-dictate-input="${s.id}" rows="2" placeholder="看着中文默写英文句子...（Ctrl+Enter 快速批改）">${escapeHtml(val)}</textarea>
+              <div class="step-action-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" data-dictate-check="${s.id}">检查本句</button>
+                <button type="button" class="btn btn-soft btn-sm" data-dictate-hint="${s.id}">${showHint ? "🙈 隐藏首字母" : "🪄 首字母提示"}</button>
+                <button type="button" class="btn btn-soft btn-sm" data-dictate-answer="${s.id}">${showAnswer ? "🙈 隐藏答案" : "👀 看答案"}</button>
+                ${hasSpeech ? `<button type="button" class="btn btn-soft btn-sm" data-dictate-speak="${s.id}">🔊 听读音</button>` : ""}
+              </div>
+              ${res ? renderDiffResult(res) : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="chain-para">
+            <strong style="display:block;margin-bottom:10px;color:var(--primary);">${escapeHtml(p.title)}</strong>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join("");
+
+      const allCleared = onlyMissed && passedCount === sentences.length && sentences.length > 0;
+      bodyHtml = `
+        <section class="card">
+          <div class="dictate-toolbar">
+            <button type="button" class="btn btn-primary btn-sm" id="dictateCheckAllBtn">✅ 一键全部批改</button>
+            <button type="button" class="chip-btn ${onlyMissed ? "active" : ""}" id="dictateToggleMissedBtn">🎯 只练没过关的 (${sentences.length - passedCount})</button>
+            <button type="button" class="btn btn-soft btn-sm" id="dictateNewRoundBtn">🔄 清空开启新一轮</button>
+          </div>
+          ${allCleared ? `
+            <div class="feedback-banner feedback-ok" style="margin-top:12px;">
+              🎉 本轮全部 ${sentences.length} 句已过关！点击「🔄 清空开启新一轮」再盲默巩固一遍，考场稳稳默出来。
+            </div>
+          ` : visibleParaBlocks}
+        </section>
+      `;
+    } else {
+      const fullTemplate = sentences.map((s) => s.practiceSentence).join(" ");
+      const wc = countWordsSimple(sess.fullInput);
+      const outlineHtml = modeData.day5Chain.map((p) => `
+        <div class="dictate-outline-para">
+          <div class="dictate-outline-title">${escapeHtml(p.title)}</div>
+          ${p.items.map((item) => {
+            const s = getEffectiveSentence(getSentenceById(item.id));
+            return s ? `<div class="dictate-outline-line"><strong>(${s.id})</strong> ${escapeHtml(s.chinese)}</div>` : "";
+          }).join("")}
+        </div>
+      `).join("");
+
+      bodyHtml = `
+        <section class="card">
+          <div class="dictate-outline-card">
+            <div style="font-weight:700;margin-bottom:8px;color:var(--text);">📋 纯中文提纲（按 4 段考场顺序）</div>
+            ${outlineHtml}
+          </div>
+
+          <div class="step-action-row" style="margin-top:12px;margin-bottom:10px;">
+            <button type="button" class="btn btn-soft btn-sm" id="dictateFullHintBtn">${sess.fullHint ? "🙈 隐藏首字母全文" : "🪄 首字母全文拐杖"}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="dictateFullAnswerBtn">${sess.fullAnswer ? "🙈 隐藏英文范文" : "👀 对照完整英文范文"}</button>
+          </div>
+
+          ${sess.fullHint ? `<div class="hint-box" style="margin-bottom:10px;">${escapeHtml(buildFirstLetterHint(fullTemplate))}</div>` : ""}
+          ${sess.fullAnswer ? `<div class="dictate-answer-box" style="margin-bottom:10px;">${renderClickableWords(fullTemplate)}</div>` : ""}
+
+          <div class="dictate-full-meta">
+            <label for="dictateFullInput" style="font-weight:700;">✍️ 整篇考场盲默区：</label>
+            <span class="word-count-badge ${wc >= 120 ? "wc-good" : wc >= 80 ? "wc-warn" : "wc-low"}" id="dictateWordCount">当前已写：${wc} 词</span>
+          </div>
+          <textarea class="textarea-input" id="dictateFullInput" style="min-height:190px;margin-top:8px;" placeholder="看着上方纯中文提纲，一口气把整篇作文默写在这里...">${escapeHtml(sess.fullInput)}</textarea>
+
+          <div class="step-action-row">
+            <button type="button" class="btn btn-primary" id="dictateFullCheckBtn">✅ 检查整篇默写</button>
+            <button type="button" class="btn btn-soft btn-sm" id="dictateFullClearBtn">🔄 清空重写</button>
+          </div>
+          ${sess.fullResult ? renderDiffResult(sess.fullResult) : ""}
+        </section>
+      `;
+    }
+
+    return `
+      <section class="card day-header-card">
+        <div class="day-header-top">
+          <div>
+            <h2 class="day-title">✍️ 中文默写 · 考前盲默刷题</h2>
+            <span class="day-meta-pill">${modeKey === "simple" ? "保命极简版 · 9 句冲刺" : "原版高阶版 · 14 句冲刺"}</span>
+          </div>
+          <div class="dictate-stats-pills">
+            <span class="dictate-stat-pill">本轮过关：<strong>${passedCount} / ${sentences.length}</strong> 句</span>
+            <span class="dictate-stat-pill">已完成整轮：<strong>${rounds}</strong> 轮</span>
+          </div>
+        </div>
+        <div class="submode-switch" style="margin-top:12px;margin-bottom:0;">
+          <button type="button" class="chip-btn ${dMode === "sentence" ? "active" : ""}" data-dictate-mode="sentence">📝 逐句看中默写</button>
+          <button type="button" class="chip-btn ${dMode === "full" ? "active" : ""}" data-dictate-mode="full">📄 整篇考场盲默</button>
+        </div>
+      </section>
+      ${bodyHtml}
+    `;
+  }
+
+  function bindDictateEvents() {
+    const modeData = getActiveModeData();
+    const sentences = modeData.sentences.map((s) => getEffectiveSentence(s));
+    const sess = getDictateSession();
+
+    document.querySelectorAll("[data-dictate-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dictateMode = btn.dataset.dictateMode;
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-dictate-input]").forEach((ta) => {
+      const id = Number(ta.dataset.dictateInput);
+      ta.addEventListener("input", () => {
+        sess.inputs[id] = ta.value;
+      });
+      ta.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          const s = sentences.find((x) => x.id === id);
+          if (!s) return;
+          sess.inputs[id] = ta.value;
+          sess.results[id] = compareSentence(s.practiceSentence, ta.value);
+          checkRoundAndSyncMastered(sentences, sess);
+          saveState();
+          render();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-dictate-check]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.dictateCheck);
+        const s = sentences.find((x) => x.id === id);
+        if (!s) return;
+        const ta = document.querySelector(`[data-dictate-input="${id}"]`);
+        const val = ta ? ta.value : (sess.inputs[id] || "");
+        sess.inputs[id] = val;
+        sess.results[id] = compareSentence(s.practiceSentence, val);
+        checkRoundAndSyncMastered(sentences, sess);
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-dictate-hint]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.dictateHint);
+        sess.hints[id] = !sess.hints[id];
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-dictate-answer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.dictateAnswer);
+        sess.answers[id] = !sess.answers[id];
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-dictate-speak]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.dictateSpeak);
+        const s = sentences.find((x) => x.id === id);
+        if (s) speakText(s.practiceSentence);
+      });
+    });
+
+    document.getElementById("dictateCheckAllBtn")?.addEventListener("click", () => {
+      sentences.forEach((s) => {
+        const ta = document.querySelector(`[data-dictate-input="${s.id}"]`);
+        const val = ta ? ta.value : (sess.inputs[s.id] || "");
+        sess.inputs[s.id] = val;
+        sess.results[s.id] = compareSentence(s.practiceSentence, val);
+      });
+      checkRoundAndSyncMastered(sentences, sess);
+      saveState();
+      render();
+    });
+
+    document.getElementById("dictateToggleMissedBtn")?.addEventListener("click", () => {
+      state.dictateOnlyMissed = !state.dictateOnlyMissed;
+      saveState();
+      render();
+    });
+
+    document.getElementById("dictateNewRoundBtn")?.addEventListener("click", () => {
+      sess.inputs = {};
+      sess.results = {};
+      sess.hints = {};
+      sess.answers = {};
+      sess.roundCounted = false;
+      state.dictateOnlyMissed = false;
+      saveState();
+      render();
+    });
+
+    const fullTa = document.getElementById("dictateFullInput");
+    if (fullTa) {
+      fullTa.addEventListener("input", () => {
+        sess.fullInput = fullTa.value;
+        const wc = countWordsSimple(fullTa.value);
+        const wcEl = document.getElementById("dictateWordCount");
+        if (wcEl) {
+          wcEl.textContent = `当前已写：${wc} 词`;
+          wcEl.className = `word-count-badge ${wc >= 120 ? "wc-good" : wc >= 80 ? "wc-warn" : "wc-low"}`;
+        }
+      });
+    }
+
+    document.getElementById("dictateFullHintBtn")?.addEventListener("click", () => {
+      sess.fullHint = !sess.fullHint;
+      render();
+    });
+
+    document.getElementById("dictateFullAnswerBtn")?.addEventListener("click", () => {
+      sess.fullAnswer = !sess.fullAnswer;
+      render();
+    });
+
+    document.getElementById("dictateFullCheckBtn")?.addEventListener("click", () => {
+      const val = document.getElementById("dictateFullInput")?.value || sess.fullInput || "";
+      sess.fullInput = val;
+      const fullTemplate = sentences.map((s) => s.practiceSentence).join(" ");
+      sess.fullResult = compareSentence(fullTemplate, val);
+      if (sess.fullResult.accuracy >= 90 && !sess.roundCounted) {
+        incrementDictateRounds();
+        sess.roundCounted = true;
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("dictateFullClearBtn")?.addEventListener("click", () => {
+      sess.fullInput = "";
+      sess.fullResult = null;
+      sess.roundCounted = false;
       render();
     });
   }

@@ -1683,3 +1683,142 @@ html, body {
   border: 1px solid #E2E8F0;
   border-radius: 10px;
 }
+
+/* ================= ✍️ 中文默写专页 ================= */
+.nav-tab-dictate {
+  border-color: #C7D2FE;
+  background: #EEF2FF;
+}
+.nav-tab-dictate.active {
+  background: var(--indigo, #4F46E5);
+  border-color: var(--indigo, #4F46E5);
+  color: #fff;
+}
+
+.dictate-stats-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dictate-stat-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.dictate-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.dictate-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: #FCFBF9;
+}
+
+.dictate-item.passed {
+  border-color: #86EFAC;
+  background: #F0FDF4;
+}
+
+.dictate-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dictate-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.dictate-status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.dictate-status-badge.passed {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.dictate-status-badge.retry {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.dictate-status-badge.pending {
+  background: #E2E8F0;
+  color: #475569;
+}
+
+.dictate-zh {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.dictate-textarea {
+  min-height: 62px;
+  font-size: 14px;
+}
+
+.dictate-answer-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 8px;
+}
+
+.dictate-outline-card {
+  padding: 14px;
+  border-radius: 10px;
+  background: #FCFBF9;
+  border: 1px solid var(--border);
+}
+
+.dictate-outline-para + .dictate-outline-para {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.dictate-outline-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.dictate-outline-line {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.dictate-full-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
